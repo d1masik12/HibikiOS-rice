@@ -65,7 +65,7 @@ Flickable {
                 Repeater {
                     model: [
                         { id: "ice",    title: "Ambient Ice",  sub: "Оригинал • Матовый лёд", bg: "#ad11161f", brd: "#aaffffff", rad: 16 },
-                        { id: "m3",     title: "Material You (бета)",   sub: "Тональный • Плотный",     bg: "#f4191d24", brd: "#33ffffff", rad: 20 }
+                        { id: "m3",     title: "Material 3",   sub: "Тональный • Плотный",     bg: "#f4191d24", brd: "#33ffffff", rad: 12 }
                     ]
                     delegate: Rectangle {
                         required property var modelData

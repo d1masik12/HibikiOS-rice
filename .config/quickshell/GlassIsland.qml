@@ -11,7 +11,7 @@ Rectangle {
     property var captureScreen: null
     readonly property bool dimmed: HibikiState.controlOpen || HibikiState.notifOpen || HibikiState.settingsOpen
 
-    radius: customRadius
+    radius: HibikiState.uiTheme === "m3" ? 10 : customRadius
     color: hovered ? Qt.lighter(HibikiState.glassColor, 1.25) : HibikiState.glassColor
     border.width: HibikiState.panelBorderWidth
     border.color: hovered ? Qt.alpha(HibikiState.accentColor, 0.55) : HibikiState.panelBorderColor

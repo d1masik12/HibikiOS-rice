@@ -120,7 +120,7 @@ Singleton {
     property string uiTheme: "ice" // "ice" | "m3"
 
     // Динамическая тональная палитра Material You (в стиле end4 / Material 3) от accentColor
-    readonly property color m3Surface: Qt.alpha(Qt.tint("#151418", Qt.alpha(accentColor, 0.16)), 0.78)
+    readonly property color m3Surface: Qt.tint("#18171c", Qt.alpha(accentColor, 0.18))
     readonly property color m3Container: Qt.alpha(Qt.tint("#242228", Qt.alpha(accentColor, 0.20)), 0.58)
     readonly property color m3ContainerHigh: Qt.alpha(Qt.tint("#322f37", Qt.alpha(accentColor, 0.26)), 0.68)
     readonly property color m3SecondaryContainer: Qt.tint("#28262c", Qt.alpha(accentColor, 0.42))
