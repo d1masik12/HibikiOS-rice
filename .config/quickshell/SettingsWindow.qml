@@ -116,7 +116,8 @@ Scope {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: HibikiState.settingsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        onVisibleChanged: if (visible && HibikiState.settingsOpen) panel.forceActiveFocus()
 
         property real dropAnim: HibikiState.settingsOpen ? 1.0 : 0.0
         Behavior on dropAnim {
@@ -132,9 +133,52 @@ Scope {
             id: panel
             IceShaderLayer { cornerRadius: panel.radius; intensity: 1.0; topBarOffset: 0; screenName: win.screen ? win.screen.name : 'DP-1' }
             width: 780; height: 540
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 21
+            x: Math.round((win.width - width) / 2)
+            y: Math.round((win.height - height) / 2 + 21)
+
+            // Верхняя полоса для перетаскивания окна настроек по экрану
+            MouseArea {
+                z: 5
+                anchors { top: parent.top; left: parent.left; right: topCloseBtn.left }
+                height: 46
+                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                drag.target: panel
+                drag.axis: Drag.XAndYAxis
+                drag.minimumX: 12
+                drag.maximumX: Math.max(12, win.width - panel.width - 12)
+                drag.minimumY: 48
+                drag.maximumY: Math.max(48, win.height - panel.height - 12)
+            }
+
+            // Кнопка закрытия (крестик) в правом верхнем углу
+            Rectangle {
+                id: topCloseBtn
+                z: 10
+                width: 30; height: 30
+                radius: HibikiState.uiTheme === "m3" ? 10 : 15
+                anchors { top: parent.top; right: parent.right; topMargin: 14; rightMargin: 14 }
+                color: topCloseMa.pressed ? Qt.alpha("#ff6b6b", 0.35) : (topCloseMa.containsMouse ? Qt.alpha("#ff6b6b", 0.22) : (HibikiState.uiTheme === "m3" ? HibikiState.m3ContainerHigh : "#1cffffff"))
+                border.width: 1
+                border.color: topCloseMa.containsMouse ? "#ff7b7b" : (HibikiState.uiTheme === "m3" ? Qt.alpha(HibikiState.accentColor, 0.22) : "#33ffffff")
+                scale: topCloseMa.pressed ? 0.92 : 1.0
+                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on scale { NumberAnimation { duration: 100 } }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "✕"
+                    color: topCloseMa.containsMouse ? "#ffffff" : "#c8d6e5"
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+                MouseArea {
+                    id: topCloseMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: HibikiState.settingsOpen = false
+                }
+            }
             opacity: Math.min(1.0, win.dropAnim * 1.35)
             scale: 0.86 + 0.14 * win.dropAnim
             radius: HibikiState.panelRadius; color: true ? "transparent" : HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor; clip: true
@@ -222,7 +266,7 @@ Scope {
                                 Layout.fillWidth: true
                                 Text { text: "Мониторы Niri (" + HibikiState.detectedOutputs.length + " шт.)"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true }
                                 Item { Layout.fillWidth: true }
-                                Rectangle {
+                                Rectangle { Layout.rightMargin: 42; 
                                     height: 24; width: refLbl.implicitWidth + 16; radius: 8
                                     color: refMa.containsMouse ? "#2cffffff" : "#16ffffff"; border.width: HibikiState.uiTheme === "m3" ? 0 : 1; border.color: "#33ffffff"
                                     Text { id: refLbl; anchors.centerIn: parent; text: "↻ Обновить"; color: "#b8dce4"; font.pixelSize: 11 }

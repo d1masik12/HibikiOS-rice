@@ -22,7 +22,7 @@ input {
 }
 
 layout {
-    gaps 8
+    gaps 10
     center-focused-column "never"
     shadow { on; }
     focus-ring {
@@ -32,6 +32,6 @@ layout {
 }
 
 window-rule {
-    geometry-corner-radius 14
+    geometry-corner-radius 16
     clip-to-geometry true
 }
