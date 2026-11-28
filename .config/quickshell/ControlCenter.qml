@@ -11,7 +11,7 @@ Scope {
     id: win
     required property var modelData
     screen: modelData
-    property bool screenMatch: screen && (HibikiState.uiScreen === "all" ? screen.name === HibikiState.activeOutput : screen.name === HibikiState.uiScreen)
+    property bool screenMatch: screen && (HibikiState.uiScreen === "all" ? screen.name === HibikiState.controlOutput : screen.name === HibikiState.uiScreen)
     visible: screenMatch && (HibikiState.controlOpen || dropAnim > 0.01)
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
@@ -34,18 +34,19 @@ Scope {
         command: ["sh", "-c", "f=$(zenity --file-selection --title=\"Выбор аватара\" --file-filter=\"Images | *.png *.jpg *.jpeg *.webp\" 2>/dev/null); [ -n \"$f\" ] && cp \"$f\" \"$HOME/.face\" && echo ok"]
         stdout: SplitParser { onRead: function(line) { if (line.trim() === "ok") win.avatarVer += 1 } }
     }
-        MouseArea { anchors.fill: parent; onClicked: HibikiState.controlOpen = false }
+        MouseArea { anchors.fill: parent; onPressed: HibikiState.controlOpen = false }
 
     Rectangle {
         id: panel
+            IceShaderLayer { cornerRadius: panel.radius; intensity: 1.0; screenName: win.screen ? win.screen.name : "DP-1"; screenPos: Qt.point((win.width - panel.width) * 0.5, 56) }
         width: 540; height: 540
         anchors.horizontalCenter: parent.horizontalCenter
         y: -2 + 58 * win.dropAnim
         opacity: Math.min(1.0, win.dropAnim * 1.35)
-        scale: 0.72 + 0.28 * win.dropAnim
+        scale: 1.0
         transformOrigin: Item.Top
         radius: 48 - 24 * Math.min(1.0, win.dropAnim)
-        color: HibikiState.glassColor
+        color: true ? "transparent" : HibikiState.glassColor
         border.width: HibikiState.panelBorderWidth
         border.color: HibikiState.panelBorderColor
         clip: true

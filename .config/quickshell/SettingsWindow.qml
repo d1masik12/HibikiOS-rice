@@ -55,7 +55,7 @@ Scope {
 
     property var mainScreen: {
         var list = Quickshell.screens
-        for (var i = 0; i < list.length; i++) if (list[i].name === (HibikiState.uiScreen === "all" ? HibikiState.activeOutput : HibikiState.uiScreen)) return list[i]
+        for (var i = 0; i < list.length; i++) if (list[i].name === (HibikiState.uiScreen === "all" ? HibikiState.settingsOutput : HibikiState.uiScreen)) return list[i]
         return list.length > 0 ? list[0] : null
     }
 
@@ -116,7 +116,7 @@ Scope {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: HibikiState.settingsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         property real dropAnim: HibikiState.settingsOpen ? 1.0 : 0.0
         Behavior on dropAnim {
@@ -126,17 +126,18 @@ Scope {
                 easing.overshoot: 1.12
             }
         }
-        MouseArea { anchors.fill: parent; onClicked: HibikiState.settingsOpen = false }
+        // Закрытие по клику мимо отключено
 
         Rectangle {
             id: panel
+            IceShaderLayer { cornerRadius: panel.radius; intensity: 1.0; topBarOffset: 0; screenName: win.screen ? win.screen.name : 'DP-1' }
             width: 780; height: 540
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 21
             opacity: Math.min(1.0, win.dropAnim * 1.35)
             scale: 0.86 + 0.14 * win.dropAnim
-            radius: HibikiState.panelRadius; color: HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor; clip: true
+            radius: HibikiState.panelRadius; color: true ? "transparent" : HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor; clip: true
 
             Rectangle {
                 anchors.fill: parent; radius: parent.radius
@@ -152,6 +153,7 @@ Scope {
             MouseArea { anchors.fill: parent }
 
             RowLayout {
+                z: 2
                 anchors.fill: parent; anchors.margins: 18; spacing: 16
 
                 Rectangle {

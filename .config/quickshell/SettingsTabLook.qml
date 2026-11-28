@@ -10,7 +10,7 @@ Flickable {
         default property alias content: inner.data
         Layout.fillWidth: true
         implicitHeight: inner.implicitHeight + 24
-        radius: HibikiState.cardRadius; color: HibikiState.cardColor; border.width: HibikiState.uiTheme === "m3" ? 0 : 1; border.color: HibikiState.uiTheme === "liquid" ? "#66ffffff" : "#33ffffff"
+        radius: HibikiState.cardRadius; color: HibikiState.cardColor; border.width: 1; border.color: HibikiState.uiTheme === "m3" ? Qt.alpha(HibikiState.accentColor, 0.22) : "#33ffffff"
         ColumnLayout { id: inner; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 } spacing: 10 }
     }
 
@@ -27,8 +27,8 @@ Flickable {
                 required property int index
                 property bool act: cb.vals[index] === cb.cur
                 height: 28; width: t.implicitWidth + 20; radius: 10
-                color: act ? "#44a6e3e9" : (ma.containsMouse ? "#26ffffff" : "#16ffffff")
-                border.width: HibikiState.uiTheme === "m3" ? 0 : 1; border.color: act ? HibikiState.accentColor : "#33ffffff"
+                color: act ? (HibikiState.uiTheme === "m3" ? HibikiState.m3SecondaryContainer : Qt.alpha(HibikiState.accentColor, 0.26)) : (ma.containsMouse ? HibikiState.tileHoverColor : (HibikiState.uiTheme === "m3" ? HibikiState.m3ContainerHigh : "#16ffffff"))
+                border.width: 1; border.color: act ? HibikiState.toggleAccent : (HibikiState.uiTheme === "m3" ? Qt.alpha(HibikiState.accentColor, 0.16) : "#33ffffff")
                 Text { id: t; anchors.centerIn: parent; text: cb.opts[index]; color: act ? "#ffffff" : "#b8c8d8"; font.pixelSize: 12; font.bold: act }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: cb.picked(cb.vals[index]) }
             }
@@ -39,14 +39,17 @@ Flickable {
         id: tp
         property bool on: false
         signal switched(bool v)
-        width: 46; height: 26; radius: 13
-        color: on ? (HibikiState.uiTheme === "m3" ? "#554f378b" : "#55a6e3e9") : "#22ffffff"
-        border.width: HibikiState.uiTheme === "m3" ? 0 : 1; border.color: on ? HibikiState.toggleAccent : "#44ffffff"
+        width: 48; height: 28; radius: 14
+        color: on ? (HibikiState.uiTheme === "m3" ? HibikiState.m3PrimaryTone : Qt.alpha(HibikiState.accentColor, 0.34)) : (HibikiState.uiTheme === "m3" ? HibikiState.m3ContainerHigh : "#22ffffff")
+        border.width: 1.5; border.color: on ? HibikiState.toggleAccent : (HibikiState.uiTheme === "m3" ? Qt.alpha(HibikiState.accentColor, 0.35) : "#44ffffff")
         Rectangle {
-            width: 18; height: 18; radius: 9; y: 3
-            x: tp.on ? parent.width - width - 4 : 4
-            color: tp.on ? HibikiState.toggleAccent : "#b8c7d9"
+            width: (HibikiState.uiTheme === "m3" && tp.on) ? 20 : 16
+            height: width; radius: width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            x: tp.on ? parent.width - width - 4 : 5
+            color: (HibikiState.uiTheme === "m3" && tp.on) ? "#18161b" : (tp.on ? HibikiState.toggleAccent : "#b8c7d9")
             Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            Behavior on width { NumberAnimation { duration: 150 } }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tp.switched(!tp.on) }
     }

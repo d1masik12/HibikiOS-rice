@@ -241,7 +241,6 @@ ShellRoot {
 
                     // Keyboard layout
                     GlassIsland {
-                        customRadius: 11
                         width: layoutText.implicitWidth + 20
                         height: 32
                         hovered: layMa.containsMouse
@@ -266,7 +265,6 @@ ShellRoot {
 
                     // Wi-Fi popover
                     GlassIsland {
-                        customRadius: 11
                         width: 34
                         height: 32
                         hovered: wifiMa.containsMouse
@@ -294,7 +292,6 @@ ShellRoot {
                     // Audio
                     GlassIsland {
                         id: audioIsland
-                        customRadius: 11
                         width: audioRow.implicitWidth + 20
                         height: 32
                         hovered: audioMa.containsMouse
@@ -354,7 +351,6 @@ ShellRoot {
                     // Monitoring (no hover temps)
                     GlassIsland {
                         id: sensorIsland
-                        customRadius: 11
                         width: sensorRow.implicitWidth + 20
                         height: 32
                         clip: true
@@ -379,7 +375,6 @@ ShellRoot {
 
                     // Notifications
                     GlassIsland {
-                        customRadius: 11
                         width: 34
                         height: 32
                         hovered: notifyMa.containsMouse

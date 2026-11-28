@@ -8,7 +8,7 @@ PanelWindow {
     id: win
     screen: {
         var l = Quickshell.screens
-        for (var i = 0; i < l.length; i++) if (l[i].name === "DP-1") return l[i]
+        for (var i = 0; i < l.length; i++) if (l[i].name === HibikiState.activeOutput) return l[i]
         return l.length > 0 ? l[l.length - 1] : null
     }
 
@@ -19,7 +19,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: mode !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (mode === "wifi" && askSsid !== "") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     property real dropAnim: mode !== "" ? 1.0 : 0.0
     Behavior on dropAnim {
@@ -71,8 +71,14 @@ PanelWindow {
         stdout: SplitParser { onRead: function(line) { try { var j = JSON.parse(line); win.defSink = j.ds; win.defSource = j.dsrc; win.sinks = j.sinks; win.sources = j.sources } catch (e) {} } }
     }
 
-    MouseArea { anchors.fill: parent; onClicked: HibikiState.activePopover = "" }
+    MouseArea { anchors.fill: parent; onPressed: HibikiState.activePopover = "" }
     Rectangle {
+        IceShaderLayer {
+            cornerRadius: parent.radius
+            intensity: 1.0
+            screenName: win.screen ? win.screen.name : "DP-1"
+            screenPos: Qt.point(parent.x, 54)
+        }
         id: card
         width: 340
         height: win.mode === "wifi" ? 410 : 390
@@ -82,12 +88,13 @@ PanelWindow {
         opacity: Math.min(1.0, win.dropAnim * 1.6)
         scale: 0.16 + 0.84 * win.dropAnim
         transformOrigin: Item.Top
-        radius: 22; color: HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor
+        radius: 22; color: true ? "transparent" : HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor
         focus: true
         Keys.onEscapePressed: HibikiState.activePopover = ""
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {
+            z: 2
             anchors.fill: parent; anchors.margins: 16; spacing: 10
             visible: win.mode === "wifi"
             RowLayout {
@@ -158,6 +165,7 @@ PanelWindow {
             }
         }
         ColumnLayout {
+            z: 2
             anchors.fill: parent; anchors.margins: 16; spacing: 10
             visible: win.mode === "audio"
 

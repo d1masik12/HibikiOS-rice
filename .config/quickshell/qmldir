@@ -9,3 +9,4 @@ SettingsWindow 1.0 SettingsWindow.qml
 SettingsTabNet 1.0 SettingsTabNet.qml
 SettingsTabLook 1.0 SettingsTabLook.qml
 AppLauncher 1.0 AppLauncher.qml
+IceShaderLayer 1.0 IceShaderLayer.qml

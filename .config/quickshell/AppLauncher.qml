@@ -64,9 +64,9 @@ Scope {
 
     property var targetScreen: {
         var list = Quickshell.screens
-        var want = HibikiState.uiScreen === "all" ? HibikiState.activeOutput : HibikiState.uiScreen
+        var want = HibikiState.uiScreen === "all" ? HibikiState.launcherOutput : HibikiState.uiScreen
         for (var i = 0; i < list.length; i++) if (list[i].name === want) return list[i]
-        return list.length > 0 ? list : null
+        return list.length > 0 ? list[0] : null
     }
     PanelWindow {
         id: win
@@ -96,10 +96,11 @@ Scope {
             }
         }
 
-        MouseArea { anchors.fill: parent; onClicked: HibikiState.launcherOpen = false }
+        MouseArea { anchors.fill: parent; onPressed: HibikiState.launcherOpen = false }
 
         Rectangle {
             id: panel
+            IceShaderLayer { cornerRadius: panel.radius; intensity: 1.0; topBarOffset: 0; screenName: win.screen ? win.screen.name : 'DP-1' }
             width: 540; height: 520
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
@@ -107,7 +108,7 @@ Scope {
             opacity: Math.min(1.0, win.anim * 1.4)
             scale: 0.90 + 0.10 * win.anim
             radius: HibikiState.panelRadius
-            color: HibikiState.glassColor
+            color: true ? "transparent" : HibikiState.glassColor
             border.width: HibikiState.panelBorderWidth
             border.color: HibikiState.panelBorderColor
             clip: true
@@ -125,6 +126,7 @@ Scope {
             MouseArea { anchors.fill: parent }
 
             ColumnLayout {
+                z: 2
                 anchors.fill: parent; anchors.margins: 18; spacing: 12
 
                 // Поле поиска
@@ -204,7 +206,7 @@ Scope {
                         width: appList.width
                         height: 50
                         radius: HibikiState.uiTheme === "m3" ? 16 : 13
-                        color: sel ? Qt.alpha(HibikiState.accentColor, HibikiState.uiTheme === "m3" ? 0.28 : 0.22) : (rowMa.containsMouse ? "#1affffff" : "transparent")
+                        color: sel ? (HibikiState.uiTheme === "m3" ? HibikiState.m3SecondaryContainer : Qt.alpha(HibikiState.accentColor, 0.22)) : (rowMa.containsMouse ? "#1affffff" : "transparent")
                         border.width: (sel && HibikiState.uiTheme !== "m3") ? 1 : 0
                         border.color: Qt.alpha(HibikiState.accentColor, 0.65)
                         Behavior on color { ColorAnimation { duration: 130 } }

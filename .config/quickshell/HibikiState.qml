@@ -25,15 +25,37 @@ Singleton {
     property string uiScreen: "DP-1"
     property string cavaScreen: "all"
     property string activeOutput: "DP-1"
+    property string controlOutput: "DP-1"
+    property string notifOutput: "DP-1"
+    property string settingsOutput: "DP-1"
+    property string launcherOutput: "DP-1"
+    property string pendingTarget: "" 
+    property int refractVersion: 0
+    property string refractUrl: ""
+    property string refractPath: "/tmp/hibiki-refract.png"
 
-    onControlOpenChanged: if (controlOpen) refreshFocusedOutput()
-    onNotifOpenChanged: if (notifOpen) refreshFocusedOutput()
-    onSettingsOpenChanged: if (settingsOpen) refreshFocusedOutput()
-    onLauncherOpenChanged: if (launcherOpen) refreshFocusedOutput()
+    function captureBackdrop() {
+        if (uiTheme !== "ice") return;
+        grimProc.running = false;
+        grimProc.running = true;
+    }
+
+    onControlOpenChanged: if (controlOpen) { pendingTarget = "control"; refreshFocusedOutput() }
+    onNotifOpenChanged: if (notifOpen) { pendingTarget = "notif"; refreshFocusedOutput() }
+    onSettingsOpenChanged: if (settingsOpen) { pendingTarget = "settings"; refreshFocusedOutput() }
+    onLauncherOpenChanged: if (launcherOpen) { pendingTarget = "launcher"; refreshFocusedOutput() }
+    onActivePopoverChanged: if (activePopover !== "") { pendingTarget = "popover"; refreshFocusedOutput() }
+
+        function captureBackdropFor(outName) {
+        if (!outName) return;
+        grimProc.command = ["sh", "-c", "grim -s 0.25 -o " + outName + " /tmp/hibiki-refract-" + outName + ".tmp.png && mv -f /tmp/hibiki-refract-" + outName + ".tmp.png /tmp/hibiki-refract-" + outName + ".png"];
+        grimProc.running = false;
+        grimProc.running = true;
+    }
 
     function refreshFocusedOutput() {
-        focusOutProc.running = false
-        focusOutProc.running = true
+        focusOutProc.running = false;
+        focusOutProc.running = true;
     }
 
     property var detectedOutputs: [
@@ -95,72 +117,52 @@ Singleton {
     }
     property string niriCenterCol: "never"
     property bool niriShadow: true
-    property string uiTheme: "ice" // "ice" | "m3" | "liquid"
+    property string uiTheme: "ice" // "ice" | "m3"
 
-    property color glassColor: {
-        if (uiTheme === "m3") return "#ff1c1b1f";
-        if (uiTheme === "liquid") return "#5c141c28";
-        return "#" + glassAlpha + "11161f";
-    }
-    Behavior on glassColor { ColorAnimation { duration: 380; easing.type: Easing.OutCubic } }
+    // Динамическая тональная палитра Material You (в стиле end4 / Material 3) от accentColor
+    readonly property color m3Surface: Qt.alpha(Qt.tint("#151418", Qt.alpha(accentColor, 0.16)), 0.78)
+    readonly property color m3Container: Qt.alpha(Qt.tint("#242228", Qt.alpha(accentColor, 0.20)), 0.58)
+    readonly property color m3ContainerHigh: Qt.alpha(Qt.tint("#322f37", Qt.alpha(accentColor, 0.26)), 0.68)
+    readonly property color m3SecondaryContainer: Qt.tint("#28262c", Qt.alpha(accentColor, 0.42))
+    readonly property color m3PrimaryTone: Qt.lighter(accentColor, 1.18)
 
-    property color cardColor: {
-        if (uiTheme === "m3") return "#252b36";
-        if (uiTheme === "liquid") return "#20ffffff";
-        return "#14ffffff";
-    }
-    Behavior on cardColor { ColorAnimation { duration: 380; easing.type: Easing.OutCubic } }
+    property color glassColor: uiTheme === "m3" ? m3Surface : ("#" + glassAlpha + "11161f")
+    Behavior on glassColor { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
-    // Плитки Control Center в стиле Material 3 (тональные контейнеры)
-    readonly property color tileColor: "#211f26"
-    readonly property color tileHoverColor: "#2b2930"
-    readonly property color tileActiveColor: "#4f378b"
+    property color cardColor: uiTheme === "m3" ? m3Container : "#14ffffff"
+    Behavior on cardColor { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
+
+    // Плитки Control Center в стиле Material 3 (динамические тональные контейнеры)
+    readonly property color tileColor: uiTheme === "m3" ? m3Container : "#211f26"
+    readonly property color tileHoverColor: uiTheme === "m3" ? m3ContainerHigh : "#2b2930"
+    readonly property color tileActiveColor: uiTheme === "m3" ? m3SecondaryContainer : "#4f378b"
     readonly property color tileDangerColor: "#8c1d18"
 
-    // Акцент переключателей и ползунков: фиолетовый в M3, прежний в остальных темах
-    readonly property color m3Primary: "#d0bcff"
-    readonly property color toggleAccent: uiTheme === "m3" ? m3Primary : accentColor
-    readonly property color sliderFill: uiTheme === "m3" ? m3Primary : "#f2f9ff"
+    readonly property color m3Primary: m3PrimaryTone
+    readonly property color toggleAccent: uiTheme === "m3" ? m3PrimaryTone : accentColor
+    readonly property color sliderFill: uiTheme === "m3" ? m3PrimaryTone : "#f2f9ff"
 
-    property color panelBorderColor: {
-        if (uiTheme === "m3") return "#28ffffff";
-        if (uiTheme === "liquid") return "#e6ffffff";
-        return "#aaffffff";
-    }
-    Behavior on panelBorderColor { ColorAnimation { duration: 380; easing.type: Easing.OutCubic } }
+    property color panelBorderColor: uiTheme === "m3" ? Qt.alpha(accentColor, 0.26) : "#aaffffff"
+    Behavior on panelBorderColor { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
-    property real panelBorderWidth: uiTheme === "m3" ? 0 : (uiTheme === "liquid" ? 1.5 : 1.0)
-    Behavior on panelBorderWidth { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    property real panelBorderWidth: 1.0
+    Behavior on panelBorderWidth { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
-    property int panelRadius: uiTheme === "liquid" ? 34 : (uiTheme === "m3" ? 28 : 24)
-    Behavior on panelRadius { NumberAnimation { duration: 350; easing.type: Easing.OutBack } }
+    property int panelRadius: uiTheme === "m3" ? 18 : 24
+    Behavior on panelRadius { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
 
-    property int cardRadius: uiTheme === "liquid" ? 24 : (uiTheme === "m3" ? 26 : 18)
-    Behavior on cardRadius { NumberAnimation { duration: 350; easing.type: Easing.OutBack } }
+    property int cardRadius: uiTheme === "m3" ? 14 : 18
+    Behavior on cardRadius { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
 
-    property color specularTop: {
-        if (uiTheme === "m3") return "#06ffffff";
-        if (uiTheme === "liquid") return "#5cffffff";
-        return "#32ffffff";
-    }
-    Behavior on specularTop { ColorAnimation { duration: 380 } }
+    property color specularTop: uiTheme === "m3" ? "#08ffffff" : "#32ffffff"
+    Behavior on specularTop { ColorAnimation { duration: 320 } }
 
-    property color specularMid: {
-        if (uiTheme === "m3") return "#02ffffff";
-        if (uiTheme === "liquid") return "#1ce6f5ff";
-        return "#10e6f5ff";
-    }
-    Behavior on specularMid { ColorAnimation { duration: 380 } }
+    property color specularMid: uiTheme === "m3" ? "#02ffffff" : "#10e6f5ff"
+    Behavior on specularMid { ColorAnimation { duration: 320 } }
 
     function setUiTheme(themeId) {
         uiTheme = themeId;
-        if (themeId === "m3") {
-            niriCornerRadius = 20;
-        } else if (themeId === "liquid") {
-            niriCornerRadius = 24;
-        } else {
-            niriCornerRadius = 16;
-        }
+        niriCornerRadius = (themeId === "m3") ? 14 : 16;
         saveState();
         applyNiriConfig();
     }
@@ -189,6 +191,7 @@ Singleton {
                 arr.unshift(n)
                 while (arr.length > root.maxPopups) arr.pop()
                 root.popupItems = arr
+                root.captureBackdropFor(root.notifOutput)
             }
         }
     }
@@ -315,6 +318,14 @@ Singleton {
     Process { id: niriWriteProc }
     Process { id: cmdProc }
     Process {
+        id: grimProc
+        command: ["sh", "-c", "grim -s 0.25 -o " + root.activeOutput + " -t jpeg -q 75 " + root.refractPath]
+        onExited: {
+            root.refractVersion++;
+            root.refractUrl = "file:///tmp/hibiki-refract-" + root.activeOutput + ".png?v=" + root.refractVersion;
+        }
+    }
+    Process {
         id: chameleonProc
         command: ["python3", Quickshell.env("HOME") + "/.config/quickshell/wall_palette.py"]
         stdout: SplitParser {
@@ -370,9 +381,17 @@ Singleton {
         stdout: SplitParser {
             onRead: function(line) {
                 try {
-                    var d = JSON.parse(line)
-                    if (d && d.name) root.activeOutput = d.name
-                } catch (e) {}
+                    var d = JSON.parse(line);
+                    if (d && d.name) {
+                        root.activeOutput = d.name;
+                        if (root.pendingTarget === "control") root.controlOutput = d.name;
+                        else if (root.pendingTarget === "notif") root.notifOutput = d.name;
+                        else if (root.pendingTarget === "settings") root.settingsOutput = d.name;
+                        else if (root.pendingTarget === "launcher") root.launcherOutput = d.name;
+                        root.captureBackdropFor(d.name);
+                        root.pendingTarget = "";
+                    }
+    } catch (e) {}
             }
         }
     }

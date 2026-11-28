@@ -20,7 +20,7 @@ Scope {
         id: drawerWin
         required property var modelData
         screen: modelData
-        property bool screenMatch: screen && (HibikiState.notifScreen === "all" ? screen.name === HibikiState.activeOutput : screen.name === HibikiState.notifScreen)
+        property bool screenMatch: screen && (HibikiState.notifScreen === "all" ? screen.name === HibikiState.notifOutput : screen.name === HibikiState.notifScreen)
         visible: screenMatch && (HibikiState.notifOpen || slideAnim > 0.01)
         anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
@@ -32,20 +32,22 @@ Scope {
         property bool clearingAll: false
         Behavior on slideAnim { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
         Timer { id: clearAllTimer; interval: 300; onTriggered: { HibikiState.clearAllNotifs(); drawerWin.clearingAll = false } }
-        MouseArea { anchors.fill: parent; onClicked: HibikiState.notifOpen = false }
+        MouseArea { anchors.fill: parent; onPressed: HibikiState.notifOpen = false }
         Rectangle {
             id: sheet
+            IceShaderLayer { cornerRadius: sheet.radius; intensity: 0.85; screenName: drawerWin.screen ? drawerWin.screen.name : "DP-1"; screenPos: Qt.point(drawerWin.width - sheet.width - 14, 52) }
             width: 410
             anchors.top: parent.top; anchors.bottom: parent.bottom
             anchors.topMargin: 52; anchors.bottomMargin: 14
             x: parent.width - width - 14 + (1.0 - drawerWin.slideAnim) * (width + 30)
             opacity: Math.min(1.0, drawerWin.slideAnim * 1.4)
-            radius: HibikiState.panelRadius; color: HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor
+            radius: HibikiState.panelRadius; color: true ? "transparent" : HibikiState.glassColor; border.width: HibikiState.panelBorderWidth; border.color: HibikiState.panelBorderColor
             focus: true
             Keys.onEscapePressed: HibikiState.notifOpen = false
             MouseArea { anchors.fill: parent }
 
             ColumnLayout {
+                z: 2
                 anchors.fill: parent; anchors.margins: 16; spacing: 12
                 RowLayout {
                     Layout.fillWidth: true; Layout.preferredHeight: 34; spacing: 8
@@ -192,6 +194,7 @@ Scope {
                 model: HibikiState.popupItems
                 delegate: Rectangle {
                     id: toastBox
+                    IceShaderLayer { cornerRadius: toastBox.radius; intensity: 0.85; screenName: popupWin.screen ? popupWin.screen.name : "DP-1"; screenPos: Qt.point(popupWin.width - toastBox.width + popupWin.x, 50 + toastBox.y) }
                     required property var modelData
                     property bool closing: false
                     property bool shown: false
