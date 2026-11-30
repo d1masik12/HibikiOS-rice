@@ -6,7 +6,7 @@ import Quickshell.Services.Mpris
 
 Scope {
     id: visWin
-    property var player: Mpris.players.values.length > 0 ? Mpris.players.values.slice().pop() : null
+    property var player: { var arr = Mpris.players.values; for (var i = arr.length - 1; i >= 0; i--) if (arr[i] && arr[i].isPlaying) return arr[i]; return arr.length > 0 ? arr[arr.length - 1] : null }
     property bool audioActive: player && player.isPlaying
     property var bars: []
     property int frameTick: 0
@@ -20,13 +20,27 @@ Scope {
     Process {
         id: cavaProc
         command: ["cava", "-p", Quickshell.env("HOME") + "/.config/quickshell/cava.conf"]
-        running: HibikiState.cavaEnabled && visWin.audioActive
+        running: HibikiState.cavaEnabled || HibikiState.controlOpen || HibikiState.notifOpen
         stdout: SplitParser {
             onRead: function(line) {
                 var parts = line.split(";")
                 var arr = []
                 for (var i = 0; i < parts.length; i++) if (parts[i] !== "") arr.push(parseInt(parts[i]) || 0)
-                if (arr.length > 0) { visWin.bars = arr; visWin.frameTick++ }
+                if (arr.length > 0) {
+                    visWin.bars = arr
+                    visWin.frameTick++
+                    HibikiState.audioSpectrum = arr
+                    var bassSum = 0; var bCnt = Math.min(6, arr.length)
+                    for (var b = 0; b < bCnt; b++) bassSum += arr[b]
+                    var allSum = 0; var maxV = 1
+                    for (var k = 0; k < arr.length; k++) { allSum += arr[k]; if (arr[k] > maxV) maxV = arr[k] }
+                    var scale = maxV > 2 ? (90.0 / maxV) : 1.0
+                    var normArr = []
+                    for (var j = 0; j < arr.length; j++) normArr.push(Math.min(100, arr[j] * scale))
+                    HibikiState.audioSpectrum = normArr
+                    HibikiState.audioBass = Math.min(1.0, ((bassSum / Math.max(1, bCnt)) * scale) / 72.0)
+                    HibikiState.audioEnergy = Math.min(1.0, ((allSum / arr.length) * scale) / 62.0)
+                }
             }
         }
     }

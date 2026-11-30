@@ -155,6 +155,9 @@ Singleton {
 
     property real liquidIntensity: 1.0
     property bool liquidAdaptColor: true
+    property var audioSpectrum: []
+    property real audioEnergy: 0.0
+    property real audioBass: 0.0
     property string uiTheme: "ice" // "ice" | "m3" | "liquid"
 
     // Динамическая тональная палитра Material You (в стиле end4 / Material 3) от accentColor

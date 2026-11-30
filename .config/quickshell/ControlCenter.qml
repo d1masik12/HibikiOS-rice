@@ -189,5 +189,5 @@ Scope {
     }
     IpcHandler { target: "panel"; function toggle() { HibikiState.controlOpen = !HibikiState.controlOpen } }
 }
-  }
+}
 }

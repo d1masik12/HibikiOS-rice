@@ -426,6 +426,7 @@ ShellRoot {
     ControlCenter {}
     CavaVisualizer {}
     DesktopWidgets {}
+    HibikiLockscreen {}
     NotificationCenter {}
     BarPopovers {}
     SettingsWindow {}

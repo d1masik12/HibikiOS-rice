@@ -12,3 +12,4 @@ AppLauncher 1.0 AppLauncher.qml
 IceShaderLayer 1.0 IceShaderLayer.qml
 DesktopWidgets 1.0 DesktopWidgets.qml
 SettingsTabWidgets 1.0 SettingsTabWidgets.qml
+HibikiLockscreen 1.0 HibikiLockscreen.qml
