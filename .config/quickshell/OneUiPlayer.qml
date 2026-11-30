@@ -176,42 +176,86 @@ Rectangle {
             Row {
                 anchors.centerIn: parent; spacing: 12
 
+                // Shuffle
                 Rectangle {
                     width: 28; height: 28; radius: 14; anchors.verticalCenter: parent.verticalCenter
                     property bool active: root.player && root.player.shuffle
-                    color: active ? Qt.alpha(HibikiState.accentColor, 0.32) : (shMa.containsMouse ? "#24ffffff" : "transparent")
-                    Text { anchors.centerIn: parent; text: "  "; font.family: "Symbols Nerd Font"; font.pixelSize: 13; color: parent.active ? Qt.lighter(HibikiState.accentColor, 1.3) : "#c8d6e5" }
+                    color: active ? Qt.alpha(HibikiState.accentColor, 0.34) : (shMa.containsMouse ? "#28ffffff" : "transparent")
+                    Canvas {
+                        anchors.centerIn: parent; width: 13; height: 13
+                        property bool act: parent.active; onActChanged: requestPaint()
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 13, 13)
+                            ctx.strokeStyle = act ? "#ffffff" : "#c8d6e5"; ctx.lineWidth = 1.6; ctx.lineCap = "round"
+                            ctx.beginPath(); ctx.moveTo(1.5, 3.5); ctx.lineTo(4.5, 3.5); ctx.lineTo(8.5, 9.5); ctx.lineTo(11.5, 9.5); ctx.stroke()
+                            ctx.beginPath(); ctx.moveTo(1.5, 9.5); ctx.lineTo(4.5, 9.5); ctx.lineTo(8.5, 3.5); ctx.lineTo(11.5, 3.5); ctx.stroke()
+                        }
+                    }
                     MouseArea { id: shMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (root.player && root.player.canControl) root.player.shuffle = !root.player.shuffle }
                 }
 
+                // Prev
                 Rectangle {
                     width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter
-                    color: prevMa.containsMouse ? "#28ffffff" : "transparent"
-                    Text { anchors.centerIn: parent; text: "  "; font.family: "Symbols Nerd Font"; font.pixelSize: 16; color: "#ffffff" }
+                    color: prevMa.containsMouse ? "#2cffffff" : "transparent"
+                    Canvas {
+                        anchors.centerIn: parent; width: 13; height: 13
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 13, 13); ctx.fillStyle = "#ffffff"
+                            ctx.fillRect(1.5, 1.5, 2, 10)
+                            ctx.beginPath(); ctx.moveTo(11.5, 1.5); ctx.lineTo(4.5, 6.5); ctx.lineTo(11.5, 11.5); ctx.closePath(); ctx.fill()
+                        }
+                    }
                     MouseArea { id: prevMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (root.player && root.player.canGoPrevious) root.player.previous() }
                 }
 
+                // Play / Pause
                 Rectangle {
                     width: 38; height: 38; radius: 19; anchors.verticalCenter: parent.verticalCenter
-                    color: playMa.containsMouse ? Qt.alpha(HibikiState.accentColor, 0.55) : Qt.alpha(HibikiState.accentColor, 0.36)
+                    color: playMa.containsMouse ? Qt.alpha(HibikiState.accentColor, 0.58) : Qt.alpha(HibikiState.accentColor, 0.38)
                     border.width: 1.2; border.color: Qt.lighter(HibikiState.accentColor, 1.35)
-                    Text { anchors.centerIn: parent; text: root.isPlaying ? "  " : "  "; font.family: "Symbols Nerd Font"; font.pixelSize: 18; color: "#ffffff" }
+                    Canvas {
+                        anchors.centerIn: parent; width: 14; height: 14
+                        property bool pl: root.isPlaying; onPlChanged: requestPaint()
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 14, 14); ctx.fillStyle = "#ffffff"
+                            if (pl) { ctx.fillRect(2.5, 1.5, 3, 11); ctx.fillRect(8.5, 1.5, 3, 11) }
+                            else { ctx.beginPath(); ctx.moveTo(3, 1.5); ctx.lineTo(12.5, 7); ctx.lineTo(3, 12.5); ctx.closePath(); ctx.fill() }
+                        }
+                    }
                     MouseArea { id: playMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying() }
                 }
 
+                // Next
                 Rectangle {
                     width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter
-                    color: nextMa.containsMouse ? "#28ffffff" : "transparent"
-                    Text { anchors.centerIn: parent; text: "  "; font.family: "Symbols Nerd Font"; font.pixelSize: 16; color: "#ffffff" }
+                    color: nextMa.containsMouse ? "#2cffffff" : "transparent"
+                    Canvas {
+                        anchors.centerIn: parent; width: 13; height: 13
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 13, 13); ctx.fillStyle = "#ffffff"
+                            ctx.fillRect(9.5, 1.5, 2, 10)
+                            ctx.beginPath(); ctx.moveTo(1.5, 1.5); ctx.lineTo(8.5, 6.5); ctx.lineTo(1.5, 11.5); ctx.closePath(); ctx.fill()
+                        }
+                    }
                     MouseArea { id: nextMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (root.player && root.player.canGoNext) root.player.next() }
                 }
 
+                // Repeat
                 Rectangle {
                     width: 28; height: 28; radius: 14; anchors.verticalCenter: parent.verticalCenter
                     property int st: root.player ? root.player.loopStatus : MprisLoopState.None
                     property bool active: st !== MprisLoopState.None
-                    color: active ? Qt.alpha(HibikiState.accentColor, 0.32) : (lpMa.containsMouse ? "#24ffffff" : "transparent")
-                    Text { anchors.centerIn: parent; text: parent.st === MprisLoopState.Track ? "  " : "  "; font.family: "Symbols Nerd Font"; font.pixelSize: 13; color: parent.active ? Qt.lighter(HibikiState.accentColor, 1.3) : "#c8d6e5" }
+                    color: active ? Qt.alpha(HibikiState.accentColor, 0.34) : (lpMa.containsMouse ? "#28ffffff" : "transparent")
+                    Canvas {
+                        anchors.centerIn: parent; width: 13; height: 13
+                        property bool act: parent.active; onActChanged: requestPaint()
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 13, 13)
+                            ctx.strokeStyle = act ? "#ffffff" : "#c8d6e5"; ctx.lineWidth = 1.6; ctx.lineCap = "round"
+                            ctx.strokeRect(2, 3, 9, 7)
+                        }
+                    }
                     MouseArea {
                         id: lpMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: {

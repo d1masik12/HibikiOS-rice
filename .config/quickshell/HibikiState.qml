@@ -153,7 +153,9 @@ Singleton {
         desktopWidgets = list; saveState()
     }
 
-    property string uiTheme: "ice" // "ice" | "m3"
+    property real liquidIntensity: 1.0
+    property bool liquidAdaptColor: true
+    property string uiTheme: "ice" // "ice" | "m3" | "liquid"
 
     // Динамическая тональная палитра Material You (в стиле end4 / Material 3) от accentColor
     readonly property color m3Surface: Qt.tint("#18171c", Qt.alpha(accentColor, 0.18))
@@ -162,10 +164,10 @@ Singleton {
     readonly property color m3SecondaryContainer: Qt.tint("#28262c", Qt.alpha(accentColor, 0.42))
     readonly property color m3PrimaryTone: Qt.lighter(accentColor, 1.18)
 
-    property color glassColor: uiTheme === "m3" ? m3Surface : ("#" + glassAlpha + "11161f")
+    property color glassColor: uiTheme === "m3" ? m3Surface : (uiTheme === "liquid" ? "#32121824" : ("#" + glassAlpha + "11161f"))
     Behavior on glassColor { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
-    property color cardColor: uiTheme === "m3" ? m3Container : "#14ffffff"
+    property color cardColor: uiTheme === "m3" ? m3Container : (uiTheme === "liquid" ? "#1effffff" : "#14ffffff")
     Behavior on cardColor { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
     // Плитки Control Center в стиле Material 3 (динамические тональные контейнеры)
@@ -175,30 +177,30 @@ Singleton {
     readonly property color tileDangerColor: "#8c1d18"
 
     readonly property color m3Primary: m3PrimaryTone
-    readonly property color toggleAccent: uiTheme === "m3" ? m3PrimaryTone : accentColor
-    readonly property color sliderFill: uiTheme === "m3" ? m3PrimaryTone : "#f2f9ff"
+    readonly property color toggleAccent: uiTheme === "m3" ? m3PrimaryTone : ((uiTheme === "liquid" && !liquidAdaptColor) ? "#e6eef8" : accentColor)
+    readonly property color sliderFill: uiTheme === "m3" ? m3PrimaryTone : ((uiTheme === "liquid" && !liquidAdaptColor) ? "#ffffff" : "#f2f9ff")
 
-    property color panelBorderColor: uiTheme === "m3" ? Qt.alpha(accentColor, 0.26) : "#aaffffff"
+    property color panelBorderColor: uiTheme === "m3" ? Qt.alpha(accentColor, 0.26) : (uiTheme === "liquid" ? "#ccffffff" : "#aaffffff")
     Behavior on panelBorderColor { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
     property real panelBorderWidth: 1.0
     Behavior on panelBorderWidth { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
-    property int panelRadius: uiTheme === "m3" ? 18 : 24
+    property int panelRadius: uiTheme === "m3" ? 18 : (uiTheme === "liquid" ? 28 : 24)
     Behavior on panelRadius { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
 
-    property int cardRadius: uiTheme === "m3" ? 14 : 18
+    property int cardRadius: uiTheme === "m3" ? 14 : (uiTheme === "liquid" ? 20 : 18)
     Behavior on cardRadius { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
 
-    property color specularTop: uiTheme === "m3" ? "#00000000" : Qt.alpha(Qt.lighter(accentColor, 1.45), 0.18)
+    property color specularTop: uiTheme === "m3" ? "#00000000" : ((uiTheme === "liquid" && !liquidAdaptColor) ? "#1affffff" : Qt.alpha(Qt.lighter(accentColor, 1.45), 0.18))
     Behavior on specularTop { ColorAnimation { duration: 320 } }
 
-    property color specularMid: uiTheme === "m3" ? "#00000000" : Qt.alpha(accentColor, 0.06)
+    property color specularMid: uiTheme === "m3" ? "#00000000" : ((uiTheme === "liquid" && !liquidAdaptColor) ? "#00000000" : Qt.alpha(accentColor, 0.06))
     Behavior on specularMid { ColorAnimation { duration: 320 } }
 
     function setUiTheme(themeId) {
         uiTheme = themeId;
-        niriCornerRadius = (themeId === "m3") ? 14 : 16;
+        niriCornerRadius = (themeId === "m3") ? 14 : (themeId === "liquid" ? 22 : 16);
         saveState();
         applyNiriConfig();
     }

@@ -51,13 +51,13 @@ Flickable {
             Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
             Behavior on width { NumberAnimation { duration: 150 } }
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tp.switched(!tp.on) }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: tp.switched(!tp.on) }
     }
 
     ColumnLayout {
         id: col; width: parent.width; spacing: 12
 
-                Text { text: "Стиль интерфейса (Дизайн-система)"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true }
+                Text { text: "Стиль интерфейса (Дизайн-система)"; color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor; font.pixelSize: 13; font.bold: true }
         BlockCard {
             RowLayout {
                 Layout.fillWidth: true
@@ -65,7 +65,8 @@ Flickable {
                 Repeater {
                     model: [
                         { id: "ice",    title: "Ambient Ice",  sub: "Оригинал • Матовый лёд", bg: "#ad11161f", brd: "#aaffffff", rad: 16 },
-                        { id: "m3",     title: "Material 3",   sub: "Тональный • Плотный",     bg: "#f4191d24", brd: "#33ffffff", rad: 12 }
+                        { id: "m3",     title: "Material 3",   sub: "Тональный • Плотный",     bg: "#f4191d24", brd: "#33ffffff", rad: 12 },
+                        { id: "liquid", title: "Liquid Glass", sub: "Капля • Преломление",     bg: "#44141c28", brd: "#ccffffff", rad: 22 }
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -114,7 +115,63 @@ Flickable {
             }
         }
 
-        Text { text: "Режим «Хамелеон»"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
+        Text {
+            visible: HibikiState.uiTheme === "liquid"
+            text: "Параметры Liquid Glass"
+            color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor; font.pixelSize: 13; font.bold: true
+        }
+        BlockCard {
+            visible: HibikiState.uiTheme === "liquid"
+            RowLayout {
+                Layout.fillWidth: true; spacing: 12
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    Text { text: "Адаптировать цвет под палитру"; color: "#ffffff"; font.pixelSize: 13; font.bold: true }
+                    Text { text: "Выкл — кристально прозрачное стекло с преломлением"; color: "#98a8b8"; font.pixelSize: 11 }
+                }
+                TogglePill {
+                    on: HibikiState.liquidAdaptColor
+                    onSwitched: (v) => { HibikiState.liquidAdaptColor = v; HibikiState.saveState() }
+                }
+            }
+            Rectangle { Layout.fillWidth: true; height: 1; color: "#1cffffff" }
+            RowLayout {
+                Layout.fillWidth: true; spacing: 12
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    Text { text: "Сила преломления и линзы"; color: "#ffffff"; font.pixelSize: 13; font.bold: true }
+                    Text { text: "Искажение по краям капли и реакция на курсор"; color: "#98a8b8"; font.pixelSize: 11 }
+                }
+                Text { text: Math.round(HibikiState.liquidIntensity * 100) + "%"; color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor; font.pixelSize: 12; font.bold: true }
+            }
+            Item {
+                Layout.fillWidth: true; height: 24
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 6; radius: 3; color: "#26ffffff"
+                    Rectangle {
+                        width: parent.width * Math.min(1.0, Math.max(0.0, (HibikiState.liquidIntensity - 0.2) / 1.8))
+                        height: parent.height; radius: 3; color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor
+                    }
+                }
+                Rectangle {
+                    width: 18; height: 18; radius: 9; anchors.verticalCenter: parent.verticalCenter
+                    x: Math.max(0, Math.min(parent.width - width, (parent.width - width) * ((HibikiState.liquidIntensity - 0.2) / 1.8)))
+                    color: "#ffffff"; border.width: 2; border.color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor
+                }
+                MouseArea {
+                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                    function upd(mx) {
+                        var r = Math.max(0.0, Math.min(1.0, mx / Math.max(1, width)))
+                        HibikiState.liquidIntensity = Math.round((0.2 + r * 1.8) * 20) / 20
+                        HibikiState.saveState()
+                    }
+                    onPressed: (m) => upd(m.x)
+                    onPositionChanged: (m) => { if (pressed) upd(m.x) }
+                }
+            }
+        }
+
+        Text { text: "Режим «Хамелеон»"; color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
         BlockCard {
             RowLayout {
                 Layout.fillWidth: true
@@ -131,7 +188,7 @@ Flickable {
             }
         }
 
-        Text { text: "Заготовки цветовых палитр"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
+        Text { text: "Заготовки цветовых палитр"; color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
         BlockCard {
             RowLayout {
                 Layout.fillWidth: true
@@ -160,7 +217,7 @@ Flickable {
             }
         }
 
-        Text { text: "Композитор Niri • Геометрия окон"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
+        Text { text: "Композитор Niri • Геометрия окон"; color: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#e6eef8" : HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
         BlockCard {
             RowLayout {
                 Layout.fillWidth: true
