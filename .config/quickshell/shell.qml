@@ -425,6 +425,7 @@ ShellRoot {
 
     ControlCenter {}
     CavaVisualizer {}
+    DesktopWidgets {}
     NotificationCenter {}
     BarPopovers {}
     SettingsWindow {}

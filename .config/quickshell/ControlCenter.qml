@@ -55,7 +55,7 @@ Scope {
             gradient: Gradient {
                 GradientStop { position: 0.0; color: HibikiState.specularTop }
                 GradientStop { position: 0.25; color: HibikiState.specularMid }
-                GradientStop { position: 1.0; color: "#04a6e3e9" }
+                GradientStop { position: 1.0; color: "#00000000" }
             }
         }
         focus: true

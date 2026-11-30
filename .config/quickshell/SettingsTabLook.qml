@@ -114,16 +114,6 @@ Flickable {
             }
         }
 
-        Text { text: "Прозрачность стекла"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true }
-        BlockCard {
-            RowLayout {
-                Layout.fillWidth: true
-                Text { text: "Плотность ледяного фона"; color: "#ffffff"; font.pixelSize: 13 }
-                Item { Layout.fillWidth: true }
-                ChipBar { opts: ["55%", "68%", "82%", "92%"]; vals: ["8c", "ad", "d1", "eb"]; cur: HibikiState.glassAlpha; onPicked: function(v) { HibikiState.glassAlpha = v; HibikiState.saveState() } }
-            }
-        }
-
         Text { text: "Режим «Хамелеон»"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
         BlockCard {
             RowLayout {

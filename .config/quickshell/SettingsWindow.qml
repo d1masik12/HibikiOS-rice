@@ -139,8 +139,8 @@ Scope {
             // Верхняя полоса для перетаскивания окна настроек по экрану
             MouseArea {
                 z: 5
-                anchors { top: parent.top; left: parent.left; right: topCloseBtn.left }
-                height: 46
+                anchors { top: parent.top; left: parent.left }
+                width: 235; height: 64
                 cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                 drag.target: panel
                 drag.axis: Drag.XAndYAxis
@@ -188,7 +188,7 @@ Scope {
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: HibikiState.specularTop }
                     GradientStop { position: 0.28; color: HibikiState.specularMid }
-                    GradientStop { position: 1.0; color: "#04a6e3e9" }
+                    GradientStop { position: 1.0; color: "#00000000" }
                 }
             }
 
@@ -225,6 +225,7 @@ Scope {
                                 ListElement { idx: 1; icon: "  "; title: "Система и Медиа"; sub: "Тосты, Cava, сервис" }
                                 ListElement { idx: 2; icon: "  "; title: "Внешний вид"; sub: "Стекло, цвета, Niri" }
                                 ListElement { idx: 3; icon: "  "; title: "Сети и связь"; sub: "Wi-Fi и Bluetooth" }
+                                ListElement { idx: 4; icon: "  "; title: "Виджеты"; sub: "Рабочий стол и .qml" }
                             }
                             delegate: Rectangle {
                                 required property int idx; required property string icon; required property string title; required property string sub
@@ -256,6 +257,12 @@ Scope {
                 }
                 Item {
                     Layout.fillWidth: true; Layout.fillHeight: true
+
+                    Flickable {
+                        anchors.fill: parent; visible: HibikiState.settingsTab === 4
+                        contentHeight: tab4Col.implicitHeight + 16; clip: true
+                        SettingsTabWidgets { id: tab4Col; width: parent.width; Layout.rightMargin: 42 }
+                    }
 
                     Flickable {
                         anchors.fill: parent; visible: HibikiState.settingsTab === 0

@@ -117,6 +117,42 @@ Singleton {
     }
     property string niriCenterCol: "never"
     property bool niriShadow: true
+    property var desktopWidgets: []
+    property string editingWidgetId: ""
+    property bool reopenSettingsAfterEdit: false
+
+    function openWidgetEditor(meta) {
+        var list = desktopWidgets.slice(); var found = -1
+        for (var i = 0; i < list.length; i++) if (list[i].id === meta.id) { found = i; break }
+        if (found === -1) {
+            list.push({ id: meta.id, title: meta.title, source: meta.source, screen: activeOutput || "DP-1", x: 80, y: 90, w: meta.defaultW || 260, h: meta.defaultH || 130, baseW: meta.defaultW || 260, baseH: meta.defaultH || 130, noBg: false, enabled: true })
+        } else { list[found].enabled = true }
+        desktopWidgets = list; saveState()
+        reopenSettingsAfterEdit = settingsOpen; settingsOpen = false; editingWidgetId = meta.id
+    }
+
+    function updateWidgetLayout(wid, scr, nx, ny, nw, nh, noBgVal) {
+        var list = desktopWidgets.slice()
+        for (var i = 0; i < list.length; i++) if (list[i].id === wid) {
+            list[i].screen = scr; list[i].x = Math.round(nx); list[i].y = Math.round(ny); list[i].w = Math.round(nw); list[i].h = Math.round(nh)
+            if (noBgVal !== undefined) list[i].noBg = noBgVal
+            list[i].enabled = true; break
+        }
+        desktopWidgets = list; saveState()
+    }
+
+    function toggleDesktopWidget(wid, en) {
+        var list = desktopWidgets.slice()
+        for (var i = 0; i < list.length; i++) if (list[i].id === wid) { list[i].enabled = en; break }
+        desktopWidgets = list; saveState()
+    }
+
+    function removeDesktopWidget(wid) {
+        var list = []
+        for (var i = 0; i < desktopWidgets.length; i++) if (desktopWidgets[i].id !== wid) list.push(desktopWidgets[i])
+        desktopWidgets = list; saveState()
+    }
+
     property string uiTheme: "ice" // "ice" | "m3"
 
     // Динамическая тональная палитра Material You (в стиле end4 / Material 3) от accentColor
@@ -154,10 +190,10 @@ Singleton {
     property int cardRadius: uiTheme === "m3" ? 14 : 18
     Behavior on cardRadius { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
 
-    property color specularTop: uiTheme === "m3" ? "#08ffffff" : "#32ffffff"
+    property color specularTop: uiTheme === "m3" ? "#00000000" : Qt.alpha(Qt.lighter(accentColor, 1.45), 0.18)
     Behavior on specularTop { ColorAnimation { duration: 320 } }
 
-    property color specularMid: uiTheme === "m3" ? "#02ffffff" : "#10e6f5ff"
+    property color specularMid: uiTheme === "m3" ? "#00000000" : Qt.alpha(accentColor, 0.06)
     Behavior on specularMid { ColorAnimation { duration: 320 } }
 
     function setUiTheme(themeId) {
