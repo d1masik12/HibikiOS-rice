@@ -130,6 +130,11 @@ Flickable {
                     Text { text: "Адаптировать цвет под палитру"; color: "#ffffff"; font.pixelSize: 13; font.bold: true }
                     Text { text: "Выкл — кристально прозрачное стекло с преломлением"; color: "#98a8b8"; font.pixelSize: 11 }
                 }
+                TogglePill {
+                    on: HibikiState.liquidAdaptColor
+                    onSwitched: (v) => { HibikiState.liquidAdaptColor = v; HibikiState.saveState() }
+                }
+            }
             Rectangle { Layout.fillWidth: true; height: 1; color: "#1cffffff" }
             RowLayout {
                 Layout.fillWidth: true; spacing: 12
@@ -181,12 +186,91 @@ Flickable {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { pickLockWallProc.running = false; pickLockWallProc.running = true } }
                 }
                 Rectangle {
-                    visible: HibikiState.lockWallpaper !== ""; height: 28; width: rstL.implicitWidth + 14; radius: 9; color: "#1cffffff"; border.width: 1; border.color: "#33ffffff"
+                    visible: (HibikiState.lockWallpaper || "") !== ""; height: 28; width: rstL.implicitWidth + 14; radius: 9; color: "#1cffffff"; border.width: 1; border.color: "#33ffffff"
                     Text { id: rstL; anchors.centerIn: parent; text: "Сброс"; color: "#d0deec"; font.pixelSize: 11 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { HibikiState.lockWallpaper = ""; HibikiState.saveState() } }
                 }
             }
         }
+
+        Text { text: "Режим «Хамелеон»"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
+        BlockCard {
+            RowLayout {
+                Layout.fillWidth: true
+                ColumnLayout {
+                    spacing: 2
+                    Text { text: "Синхронизация с обоями (awww)"; color: "#ffffff"; font.pixelSize: 13; font.bold: true }
+                    Text { text: "Автоматически подбирает акцент под текущие обои"; color: "#90a4b8"; font.pixelSize: 11 }
+                }
+                Item { Layout.fillWidth: true }
+                TogglePill {
+                    on: HibikiState.paletteMode === "chameleon"
+                    onSwitched: function(v) { if (v) HibikiState.enableChameleon(true); else HibikiState.selectPreset(HibikiState.presetId); }
+                }
+            }
+        }
+
+        Text { text: "Заготовки цветовых палитр"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
+        BlockCard {
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Выбор пресета"; color: "#d6e2ee"; font.pixelSize: 12 }
+                Item { Layout.fillWidth: true }
+                Row {
+                    spacing: 10
+                    Repeater {
+                        model: HibikiState.palettePresets
+                        delegate: Rectangle {
+                            required property var modelData
+                            property bool sel: HibikiState.paletteMode === "preset" && HibikiState.presetId === modelData.id
+                            width: 30; height: 30; radius: 15
+                            border.width: sel ? 2.5 : 1; border.color: sel ? "#ffffff" : "#55ffffff"
+                            scale: sel ? 1.14 : 1.0
+                            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: modelData.c1 }
+                                GradientStop { position: 1.0; color: modelData.c2 }
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: HibikiState.selectPreset(modelData.id) }
+                        }
+                    }
+                }
+            }
+        }
+
+        Text { text: "Композитор Niri • Геометрия окон"; color: HibikiState.accentColor; font.pixelSize: 13; font.bold: true; Layout.topMargin: 4 }
+        BlockCard {
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Отступы между окнами (Gaps)"; color: "#ffffff"; font.pixelSize: 13 }
+                Item { Layout.fillWidth: true }
+                ChipBar { opts: ["4 px", "8 px", "10 px", "14 px", "18 px"]; vals: [4, 8, 10, 14, 18]; cur: HibikiState.niriGaps; onPicked: function(v) { HibikiState.niriGaps = v; HibikiState.saveState(); HibikiState.applyNiriConfig() } }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Скругление углов окон"; color: "#d6e2ee"; font.pixelSize: 12 }
+                Item { Layout.fillWidth: true }
+                ChipBar { opts: ["8 px", "12 px", "16 px", "22 px"]; vals: [8, 12, 16, 22]; cur: HibikiState.niriCornerRadius; onPicked: function(v) { HibikiState.niriCornerRadius = v; HibikiState.saveState(); HibikiState.applyNiriConfig() } }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Ледяная рамка активного окна"; color: "#d6e2ee"; font.pixelSize: 12 }
+                Item { Layout.fillWidth: true }
+                ChipBar { opts: ["1 px", "2 px", "3 px", "4 px"]; vals: [1, 2, 3, 4]; cur: HibikiState.niriFocusWidth; onPicked: function(v) { HibikiState.niriFocusWidth = v; HibikiState.saveState(); HibikiState.applyNiriConfig() } }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Центрирование колонки"; color: "#d6e2ee"; font.pixelSize: 12 }
+                Item { Layout.fillWidth: true }
+                ChipBar { opts: ["Никогда", "Всегда", "Если одно"]; vals: ["never", "always", "on-overflow"]; cur: HibikiState.niriCenterCol; onPicked: function(v) { HibikiState.niriCenterCol = v; HibikiState.saveState(); HibikiState.applyNiriConfig() } }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Мягкие тени под окнами"; color: "#d6e2ee"; font.pixelSize: 12 }
+                Item { Layout.fillWidth: true }
+                TogglePill { on: HibikiState.niriShadow; onSwitched: function(v) { HibikiState.niriShadow = v; HibikiState.saveState(); HibikiState.applyNiriConfig() } }
+            }
+        }
     }
-}
 }
