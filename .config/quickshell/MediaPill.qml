@@ -75,7 +75,8 @@ Item {
 
             IceShaderLayer {
                 cornerRadius: morphCard.radius
-                intensity: root.expanded ? 0.92 : 0.75
+                intensity: root.expanded ? 0.92 : 0.85
+                customBaseColor: root.expanded ? (HibikiState.uiTheme === "m3" ? HibikiState.m3Surface : "#28121722") : HibikiState.glassColor
                 topBarOffset: 0
                 screenName: root.captureScreen ? root.captureScreen.name : HibikiState.activeOutput
                 screenPos: Qt.point(morphCard.x, morphCard.y)
