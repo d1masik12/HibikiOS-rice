@@ -6,259 +6,266 @@ import Quickshell.Io
 
 Scope {
     id: root
-
     property string query: ""
-    property int selectedIndex: 0
+    property int virtualIndex: 0
+    readonly property int selectedIndex: filteredApps.length > 0 ? ((virtualIndex % filteredApps.length) + filteredApps.length) % filteredApps.length : 0
+    property real visualIndex: virtualIndex
+    property real wheelAccum: 0.0
+    Behavior on visualIndex { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
-    IpcHandler {
-        target: "launcher"
-        function toggle(): void {
-            HibikiState.controlOpen = false
-            HibikiState.notifOpen = false
-            HibikiState.settingsOpen = false
-            HibikiState.activePopover = ""
-            HibikiState.launcherOpen = !HibikiState.launcherOpen
-        }
-        function open(): void {
-            HibikiState.controlOpen = false
-            HibikiState.notifOpen = false
-            HibikiState.settingsOpen = false
-            HibikiState.activePopover = ""
-            HibikiState.launcherOpen = true
-        }
-        function close(): void { HibikiState.launcherOpen = false }
+    function stepSelection(delta) {
+        if (filteredApps.length <= 0) return
+        virtualIndex += delta
+    }
+
+    function jumpToIndex(targetIdx) {
+        var n = filteredApps.length
+        if (n <= 0) return
+        var cur = ((virtualIndex % n) + n) % n
+        var diff = targetIdx - cur
+        if (diff > n / 2) diff -= n
+        else if (diff < -n / 2) diff += n
+        virtualIndex += diff
+    }
+
+    readonly property bool isCalc: query.trim().startsWith("=")
+    readonly property bool isCmd: query.trim().startsWith(">")
+    readonly property string calcResult: {
+        if (!isCalc) return ""
+        var expr = query.trim().slice(1).trim()
+        if (expr === "") return "..."
+        if (!/^[0-9+\-*/().\s%^]+$/.test(expr)) return "Ошибка выражения"
+        try {
+            var val = Function("return (" + expr.replace(/\^/g, "**") + ")")()
+            return (typeof val === "number" && isFinite(val)) ? String(Math.round(val * 1000000) / 1000000) : "..."
+        } catch (e) { return "..." }
     }
 
     property var filteredApps: {
+        if (isCalc || isCmd) return []
         var all = DesktopEntries.applications.values
         var q = root.query.trim().toLowerCase()
         var res = []
         for (var i = 0; i < all.length; i++) {
-            var app = all[i]
-            if (!app || app.noDisplay) continue
-            var name = (app.name || "").toLowerCase()
-            var generic = (app.genericName || "").toLowerCase()
-            var comment = (app.comment || "").toLowerCase()
-            if (q === "" || name.indexOf(q) >= 0 || generic.indexOf(q) >= 0 || comment.indexOf(q) >= 0) {
-                res.push(app)
-            }
+            var a = all[i]
+            if (!a || a.noDisplay) continue
+            var n = (a.name || "").toLowerCase()
+            var g = (a.genericName || "").toLowerCase()
+            var c = (a.comment || "").toLowerCase()
+            if (q === "" || n.indexOf(q) !== -1 || g.indexOf(q) !== -1 || c.indexOf(q) !== -1) res.push(a)
         }
         res.sort(function(a, b) {
-            var an = (a.name || "").toLowerCase()
-            var bn = (b.name || "").toLowerCase()
             if (q !== "") {
-                var aStarts = an.indexOf(q) === 0
-                var bStarts = bn.indexOf(q) === 0
-                if (aStarts !== bStarts) return aStarts ? -1 : 1
+                var as = (a.name || "").toLowerCase().startsWith(q) ? 0 : 1
+                var bs = (b.name || "").toLowerCase().startsWith(q) ? 0 : 1
+                if (as !== bs) return as - bs
             }
-            return an.localeCompare(bn)
+            return (a.name || "").localeCompare(b.name || "")
         })
         return res
     }
 
-    function launchApp(app) {
-        if (!app) return
-        app.execute()
-        HibikiState.launcherOpen = false
+    function launchCurrent() {
+        if (isCalc) {
+            if (calcResult !== "" && calcResult !== "..." && calcResult !== "Ошибка выражения") {
+                execProc.command = ["wl-copy", calcResult]; execProc.running = false; execProc.running = true
+                HibikiState.launcherOpen = false
+            }
+            return
+        }
+        if (isCmd) {
+            var cmd = query.trim().slice(1).trim()
+            if (cmd !== "") {
+                execProc.command = ["sh", "-c", cmd]; execProc.running = false; execProc.running = true
+                HibikiState.launcherOpen = false
+            }
+            return
+        }
+        if (filteredApps.length > 0) {
+            var app = filteredApps[Math.max(0, Math.min(filteredApps.length - 1, selectedIndex))]
+            if (app) app.execute()
+            HibikiState.launcherOpen = false
+        }
     }
 
-    property var targetScreen: {
-        var list = Quickshell.screens
-        var want = HibikiState.uiScreen === "all" ? HibikiState.launcherOutput : HibikiState.uiScreen
-        for (var i = 0; i < list.length; i++) if (list[i].name === want) return list[i]
-        return list.length > 0 ? list[0] : null
+    Process { id: execProc }
+
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void {
+            HibikiState.controlOpen = false; HibikiState.notifOpen = false; HibikiState.settingsOpen = false; HibikiState.activePopover = ""
+            if (!HibikiState.launcherOpen) { root.query = ""; root.virtualIndex = 0 }
+            HibikiState.launcherOpen = !HibikiState.launcherOpen
+        }
+        function open(): void {
+            HibikiState.controlOpen = false; HibikiState.notifOpen = false; HibikiState.settingsOpen = false; HibikiState.activePopover = ""
+            root.query = ""; root.virtualIndex = 0; HibikiState.launcherOpen = true
+        }
+        function close(): void { HibikiState.launcherOpen = false }
     }
-    PanelWindow {
-        id: win
-        screen: root.targetScreen
-        visible: HibikiState.launcherOpen || anim > 0.01
-        anchors { top: true; bottom: true; left: true; right: true }
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: HibikiState.launcherOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            id: lWin
+            required property var modelData
+            screen: modelData
+            property string scrName: screen ? screen.name : "DP-1"
+            property bool isTarget: scrName === HibikiState.activeOutput
+            visible: HibikiState.launcherOpen && isTarget
+            anchors { top: true; bottom: true; left: true; right: true }
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-        property real anim: HibikiState.launcherOpen ? 1.0 : 0.0
-        Behavior on anim {
-            NumberAnimation {
-                duration: HibikiState.launcherOpen ? 280 : 190
-                easing.type: HibikiState.launcherOpen ? Easing.OutBack : Easing.InCubic
-                easing.overshoot: 1.1
+            property color accentCol: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#ffffff" : HibikiState.accentColor
+
+            onVisibleChanged: {
+                if (visible) {
+                    if (HibikiState.refractVersion === 0) HibikiState.captureScreen(scrName)
+                    searchInp.forceActiveFocus()
+                }
             }
-        }
-
-        onVisibleChanged: {
-            if (visible && HibikiState.launcherOpen) {
-                root.query = ""
-                root.selectedIndex = 0
-                searchInput.text = ""
-                searchInput.forceActiveFocus()
-            }
-        }
-
-        MouseArea { anchors.fill: parent; onPressed: HibikiState.launcherOpen = false }
-
-        Rectangle {
-            id: panel
-            IceShaderLayer { cornerRadius: panel.radius; intensity: 1.0; topBarOffset: 0; screenName: win.screen ? win.screen.name : 'DP-1' }
-            width: 540; height: 520
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 10 - (1.0 - win.anim) * 18
-            opacity: Math.min(1.0, win.anim * 1.4)
-            scale: 0.90 + 0.10 * win.anim
-            radius: HibikiState.panelRadius
-            color: true ? "transparent" : HibikiState.glassColor
-            border.width: HibikiState.panelBorderWidth
-            border.color: HibikiState.panelBorderColor
-            clip: true
 
             Rectangle {
-                anchors.fill: parent; radius: parent.radius
-                visible: HibikiState.uiTheme !== "m3"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: HibikiState.specularTop }
-                    GradientStop { position: 0.25; color: HibikiState.specularMid }
-                    GradientStop { position: 1.0; color: "transparent" }
+                anchors.fill: parent; color: "#78070a10"
+                opacity: lWin.visible ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 180 } }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: HibikiState.launcherOpen = false
+                    onWheel: (ev) => {
+                        root.wheelAccum += (ev.angleDelta.y !== 0 ? ev.angleDelta.y : ev.angleDelta.x)
+                        if (root.wheelAccum <= -90) { root.stepSelection(1); root.wheelAccum = 0 }
+                        else if (root.wheelAccum >= 90) { root.stepSelection(-1); root.wheelAccum = 0 }
+                    }
                 }
             }
 
-            MouseArea { anchors.fill: parent }
+            Rectangle {
+                id: searchPill
+                anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.round(parent.height * 0.22) }
+                width: 540; height: 56; radius: HibikiState.uiTheme === "m3" ? 18 : 28
+                color: "transparent"; border.width: 1.5; border.color: lWin.accentCol; clip: true
+                IceShaderLayer { cornerRadius: parent.radius; intensity: 0.95; topBarOffset: 0; screenName: lWin.scrName; screenPos: Qt.point(searchPill.x, searchPill.y) }
 
-            ColumnLayout {
-                z: 2
-                anchors.fill: parent; anchors.margins: 18; spacing: 12
-
-                // Поле поиска
-                Rectangle {
-                    Layout.fillWidth: true; height: 46
-                    radius: HibikiState.cardRadius
-                    color: HibikiState.cardColor
-                    border.width: HibikiState.uiTheme === "m3" ? 0 : 1
-                    border.color: Qt.alpha(HibikiState.accentColor, 0.55)
-
-                    RowLayout {
-                        anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                        spacing: 10
-                        Text {
-                            text: "  "
-                            font.family: "Symbols Nerd Font"
-                            font.pixelSize: 17
-                            color: HibikiState.accentColor
-                        }
-                        TextInput {
-                            id: searchInput
-                            Layout.fillWidth: true
-                            color: "#ffffff"
-                            font.pixelSize: 14
-                            clip: true
-                            onTextChanged: {
-                                root.query = text
-                                root.selectedIndex = 0
-                                appList.positionViewAtBeginning()
-                            }
-                            Keys.onEscapePressed: HibikiState.launcherOpen = false
-                            Keys.onReturnPressed: {
-                                if (root.filteredApps.length > 0) root.launchApp(root.filteredApps[root.selectedIndex])
-                            }
-                            Keys.onDownPressed: {
-                                if (root.filteredApps.length > 0) {
-                                    root.selectedIndex = (root.selectedIndex + 1) % root.filteredApps.length
-                                    appList.positionViewAtIndex(root.selectedIndex, ListView.Contain)
-                                }
-                            }
-                            Keys.onUpPressed: {
-                                if (root.filteredApps.length > 0) {
-                                    root.selectedIndex = (root.selectedIndex - 1 + root.filteredApps.length) % root.filteredApps.length
-                                    appList.positionViewAtIndex(root.selectedIndex, ListView.Contain)
-                                }
-                            }
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: "Поиск приложений..."
-                                color: "#7f93a8"
-                                font.pixelSize: 14
-                                visible: searchInput.text.length === 0
-                            }
-                        }
-                        Text {
-                            text: root.filteredApps.length + ""
-                            color: "#8fa3b8"
-                            font.pixelSize: 11
-                        }
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 20; anchors.rightMargin: 16; spacing: 12
+                    Canvas {
+                        width: 18; height: 18
+                        onPaint: { var ctx = getContext("2d"); ctx.clearRect(0, 0, 18, 18); ctx.strokeStyle = lWin.accentCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(8, 8, 5.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(12, 12); ctx.lineTo(16, 16); ctx.stroke() }
+                    }
+                    TextInput {
+                        id: searchInp; Layout.fillWidth: true
+                        text: root.query; color: "#ffffff"; font.pixelSize: 16; font.bold: true; selectionColor: lWin.accentCol
+                        onTextChanged: { root.query = text; if (root.filteredApps.length <= 1) root.virtualIndex = Math.round(root.visualIndex); else root.jumpToIndex(0) }
+                        Keys.onEscapePressed: HibikiState.launcherOpen = false
+                        Keys.onReturnPressed: root.launchCurrent()
+                        Keys.onEnterPressed: root.launchCurrent()
+                        Keys.onLeftPressed: root.stepSelection(-1)
+                        Keys.onRightPressed: root.stepSelection(1)
+                        Keys.onTabPressed: root.stepSelection(1)
+                        Text { visible: searchInp.text === ""; text: "Поиск приложений, = калькулятор, > команда..."; color: "#8fa4b8"; font.pixelSize: 15 }
+                    }
+                    Text {
+                        text: root.isCalc ? "CALC" : (root.isCmd ? "SHELL" : (root.filteredApps.length + " шт"))
+                        color: lWin.accentCol; font.pixelSize: 11; font.bold: true
                     }
                 }
+            }
 
-                // Список приложений
-                ListView {
-                    id: appList
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    spacing: 6
+            Rectangle {
+                visible: root.isCalc || root.isCmd
+                anchors { horizontalCenter: parent.horizontalCenter; top: searchPill.bottom; topMargin: 32 }
+                width: 440; height: 110; radius: HibikiState.uiTheme === "m3" ? 20 : 28
+                color: "transparent"; border.width: 1.5; border.color: lWin.accentCol
+                IceShaderLayer { cornerRadius: parent.radius; intensity: 0.9; topBarOffset: 0; screenName: lWin.scrName; screenPos: Qt.point(parent.x, parent.y) }
+                ColumnLayout {
+                    anchors.centerIn: parent; spacing: 4
+                    Text { Layout.alignment: Qt.AlignHCenter; text: root.isCalc ? "РЕЗУЛЬТАТ (ENTER — СКОПИРОВАТЬ)" : "ВЫПОЛНИТЬ КОМАНДУ В ОБОЛОЧКЕ"; color: "#98a8b8"; font.pixelSize: 10; font.bold: true }
+                    Text { Layout.alignment: Qt.AlignHCenter; text: root.isCalc ? root.calcResult : root.query.trim().slice(1).trim(); color: "#ffffff"; font.pixelSize: 28; font.bold: true }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.launchCurrent() }
+            }
+            Item {
+                id: arcStage
+                visible: !root.isCalc && !root.isCmd
+                anchors { horizontalCenter: parent.horizontalCenter; top: searchPill.bottom; topMargin: 24 }
+                width: 1180; height: 300
+
+                Repeater {
                     model: root.filteredApps
-
-                    delegate: Rectangle {
+                    delegate: Item {
+                        id: cardItem
                         required property var modelData
                         required property int index
-                        property bool sel: index === root.selectedIndex
-                        width: appList.width
-                        height: 50
-                        radius: HibikiState.uiTheme === "m3" ? 16 : 13
-                        color: sel ? (HibikiState.uiTheme === "m3" ? HibikiState.m3SecondaryContainer : Qt.alpha(HibikiState.accentColor, 0.22)) : (rowMa.containsMouse ? "#1affffff" : "transparent")
-                        border.width: (sel && HibikiState.uiTheme !== "m3") ? 1 : 0
-                        border.color: Qt.alpha(HibikiState.accentColor, 0.65)
-                        Behavior on color { ColorAnimation { duration: 130 } }
 
-                        RowLayout {
-                            anchors { fill: parent; leftMargin: 12; rightMargin: 14 }
-                            spacing: 12
+                        property int total: root.filteredApps.length
+                        // Кратчайшее циклическое смещение относительно плавного visualIndex
+                        property real normVis: total > 0 ? (((root.visualIndex % total) + total) % total) : 0
+                        property real rawDiff: index - normVis
+                        property real offset: total <= 1 ? 0
+                            : (total >= 4
+                                ? (rawDiff - Math.round(rawDiff / total) * total)
+                                : (rawDiff > total / 2 ? rawDiff - total : (rawDiff < -total / 2 ? rawDiff + total : rawDiff)))
+                        property real absOff: Math.abs(offset)
+                        property bool isCenter: Math.abs(index - root.selectedIndex) === 0
 
-                            Image {
-                                width: 30; height: 30
-                                sourceSize.width: 30; sourceSize.height: 30
-                                source: modelData.icon ? Quickshell.iconPath(modelData.icon, true) : ""
-                                smooth: true
+                        visible: absOff <= 3.6
+                        z: 20 - Math.round(absOff * 3)
+                        width: 168; height: 204
+                        x: (arcStage.width - width) / 2 + offset * 158
+                        y: 18 + Math.pow(absOff, 1.65) * 16
+                        scale: Math.max(0.68, 1.08 - absOff * 0.12)
+                        rotation: offset * 5.8
+                        opacity: Math.max(0.0, Math.min(1.0, 1.15 - absOff * 0.24))
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: HibikiState.uiTheme === "m3" ? 20 : 28
+                            color: HibikiState.uiTheme === "m3" ? HibikiState.m3Surface : (cardItem.isCenter ? "#cc151b28" : "#99111622")
+                            border.width: cardItem.isCenter ? 2 : 1
+                            border.color: cardItem.isCenter ? lWin.accentCol : "#38ffffff"
+
+                            Rectangle {
+                                anchors.fill: parent; radius: parent.radius; visible: cardItem.isCenter
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Qt.alpha(lWin.accentCol, 0.24) }
+                                    GradientStop { position: 1.0; color: "transparent" }
+                                }
                             }
 
                             ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 1
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.name || "App"
-                                    color: sel ? "#ffffff" : "#e2ecf7"
-                                    font.pixelSize: 13
-                                    font.bold: sel
-                                    elide: Text.ElideRight
+                                anchors.fill: parent; anchors.margins: 16; spacing: 10
+                                Item { Layout.fillHeight: true }
+                                Image {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    width: cardItem.isCenter ? 68 : 54; height: cardItem.isCenter ? 68 : 54
+                                    source: cardItem.modelData && cardItem.modelData.icon ? Quickshell.iconPath(cardItem.modelData.icon, "application-x-executable") : ""
+                                    sourceSize.width: 96; sourceSize.height: 96
                                 }
                                 Text {
-                                    Layout.fillWidth: true
-                                    visible: text.length > 0
-                                    text: modelData.genericName || modelData.comment || ""
-                                    color: sel ? "#c6dce8" : "#889cb0"
-                                    font.pixelSize: 11
-                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                                    text: cardItem.modelData ? (cardItem.modelData.name || "") : ""
+                                    color: "#ffffff"; font.pixelSize: cardItem.isCenter ? 15 : 13; font.bold: true
+                                    elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.WordWrap
+                                }
+                                Text {
+                                    visible: cardItem.isCenter
+                                    Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                                    text: cardItem.modelData ? (cardItem.modelData.genericName || cardItem.modelData.comment || "Запустить") : ""
+                                    color: "#98a8b8"; font.pixelSize: 11; elide: Text.ElideRight
+                                }
+                                Item { Layout.fillHeight: true }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (cardItem.isCenter) root.launchCurrent()
+                                    else root.jumpToIndex(cardItem.index)
                                 }
                             }
-
-                            Text {
-                                visible: sel
-                                text: "↵"
-                                color: HibikiState.accentColor
-                                font.pixelSize: 14
-                                font.bold: true
-                            }
-                        }
-
-                        MouseArea {
-                            id: rowMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: root.selectedIndex = index
-                            onClicked: root.launchApp(modelData)
                         }
                     }
                 }
