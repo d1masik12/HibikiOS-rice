@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+mkdir -p "$HOME/Pictures/Screenshots"
+f="$HOME/Pictures/Screenshots/hibiki_$(date +%Y%m%d_%H%M%S).png"
+acc=$(python3 -c '
+import json, pathlib
+p = pathlib.Path.home() / ".config/quickshell/state.json"
+c = "a6e3e9"
+try:
+d = json.loads(p.read_text())
+if d.get("uiTheme") == "liquid" and not d.get("liquidAdaptColor", True):
+c = "ffffff"
+else:
+raw = str(d.get("accentColor", "#a6e3e9")).lstrip("#")
+if len(raw) == 8: raw = raw[2:]
+if len(raw) == 6: c = raw
+except Exception:
+pass
+print(c + "ff")
+')
+geom=$(slurp -d -b 0b0f1778 -c "$acc" -w 2) || exit 0
+grim -g "$geom" - | satty --filename - --output-filename "$f" --copy-command "wl-copy --type image/png" --early-exit

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+hex=$(hyprpicker -a -n)
+[ -n "$hex" ] && notify-send -i color-select "Цвет скопирован" "$hex"

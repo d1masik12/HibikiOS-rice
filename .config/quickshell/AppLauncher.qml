@@ -118,17 +118,20 @@ Scope {
             screen: modelData
             property string scrName: screen ? screen.name : "DP-1"
             property bool isTarget: scrName === HibikiState.activeOutput
-            visible: HibikiState.launcherOpen && isTarget
+            property bool wantOpen: HibikiState.launcherOpen && isTarget
+            property real openAnim: wantOpen ? 1.0 : 0.0
+            Behavior on openAnim { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            visible: openAnim > 0.01
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: wantOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             property color accentCol: (HibikiState.uiTheme === "liquid" && !HibikiState.liquidAdaptColor) ? "#ffffff" : HibikiState.accentColor
 
-            onVisibleChanged: {
-                if (visible) {
+            onWantOpenChanged: {
+                if (wantOpen) {
                     HibikiState.captureScreen(scrName)
                     searchInp.forceActiveFocus()
                 }
@@ -136,8 +139,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent; color: "#78070a10"
-                opacity: lWin.visible ? 1.0 : 0.0
-                Behavior on opacity { NumberAnimation { duration: 180 } }
+                opacity: lWin.openAnim
                 MouseArea {
                     anchors.fill: parent
                     onClicked: HibikiState.launcherOpen = false
@@ -148,6 +150,13 @@ Scope {
                     }
                 }
             }
+
+            Item {
+                id: launcherStage
+                anchors.fill: parent
+                transformOrigin: Item.Center
+                scale: 0.78 + 0.22 * lWin.openAnim
+                opacity: Math.min(1.0, lWin.openAnim * 1.25)
 
             Rectangle {
                 id: searchPill
@@ -273,8 +282,12 @@ Scope {
                                 anchors.fill: parent; anchors.margins: 16; spacing: 10
                                 Item { Layout.fillHeight: true }
                                 Image {
+                                    readonly property int icoSz: 54 + Math.round(cardItem.focusBoost * 18)
                                     Layout.alignment: Qt.AlignHCenter
-                                    width: 54 + Math.round(cardItem.focusBoost * 18); height: 54 + Math.round(cardItem.focusBoost * 18)
+                                    Layout.preferredWidth: icoSz
+                                    Layout.preferredHeight: icoSz
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
                                     source: cardItem.modelData && cardItem.modelData.icon ? Quickshell.iconPath(cardItem.modelData.icon, "application-x-executable") : ""
                                     sourceSize.width: 96; sourceSize.height: 96
                                 }
@@ -303,6 +316,7 @@ Scope {
                         }
                     }
                 }
+            }
             }
         }
     }

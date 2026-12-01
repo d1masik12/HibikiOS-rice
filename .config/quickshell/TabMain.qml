@@ -1,3 +1,4 @@
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -85,21 +86,19 @@ ColumnLayout {
                     property bool isCur: modelData === root.currentWall
                     scale: wMa.pressed ? 0.95 : (wMa.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Image { id: wImg; visible: false; source: "file://" + modelData; sourceSize: Qt.size(300, 170); asynchronous: true; onStatusChanged: if (status === Image.Ready) wCvs.requestPaint() }
-                    Canvas {
-                        id: wCvs; anchors.fill: parent
-                        property bool cur: wCard.isCur
-                        onCurChanged: requestPaint()
-                        onWidthChanged: requestPaint()
-                        onHeightChanged: requestPaint()
-                        onPaint: {
-                            var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
-                            ctx.save(); ctx.beginPath(); ctx.roundedRect(1, 1, width - 2, height - 2, 12, 12); ctx.closePath(); ctx.clip()
-                            if (wImg.status === Image.Ready) ctx.drawImage(wImg, 0, 0, width, height)
-                            else { ctx.fillStyle = "#1e2634"; ctx.fillRect(0, 0, width, height) }
-                            ctx.restore()
-                            ctx.beginPath(); ctx.roundedRect(1, 1, width - 2, height - 2, 12, 12)
-                            ctx.lineWidth = cur ? 2.2 : 1.0; ctx.strokeStyle = cur ? HibikiState.accentColor : "#44ffffff"; ctx.stroke()
+                    ClippingRectangle {
+                        anchors.fill: parent
+                        radius: 12
+                        color: "#1e2634"
+                        border.width: wCard.isCur ? 2.2 : 1.0
+                        border.color: wCard.isCur ? HibikiState.accentColor : "#44ffffff"
+                        Image {
+                            anchors.fill: parent
+                            source: "file://" + modelData
+                            fillMode: Image.PreserveAspectCrop
+                            sourceSize: Qt.size(300, 170)
+                            asynchronous: true
+                            cache: true
                         }
                     }
                     MouseArea {
