@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
 BACKUP_DIR="$HOME/.config-backup-hibiki-$(date +%Y%m%d-%H%M%S)"
 
 echo "❄️  Установка HibikiOS Rice (Hibiki UI + Niri)"
