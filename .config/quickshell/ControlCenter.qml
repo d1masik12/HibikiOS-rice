@@ -59,7 +59,6 @@ Scope {
             }
         }
         focus: true
-        Keys.onEscapePressed: HibikiState.controlOpen = false
         MouseArea { anchors.fill: parent }
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 18; spacing: 14

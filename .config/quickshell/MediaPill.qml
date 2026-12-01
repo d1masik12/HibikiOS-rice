@@ -44,7 +44,7 @@ Item {
 
         onVisibleChanged: {
             if (visible && HibikiState.refractVersion === 0)
-                HibikiState.refreshRefract()
+                HibikiState.captureBackdrop()
         }
 
         // Единая физическая карточка, которая выезжает из бара и трансформируется в большой плеер

@@ -21,7 +21,7 @@ Scope {
     property var player: Mpris.players.values.length > 0 ? Mpris.players.values.slice().pop() : null
     property bool isPlaying: player && player.isPlaying
 
-    readonly property string activeWall: HibikiState.lockWallpaper !== "" ? HibikiState.lockWallpaper : ((HibikiState.currentWallpaper || "") !== "" ? HibikiState.currentWallpaper : (detectedWall || ""))
+    readonly property string activeWall: String(HibikiState.lockWallpaper || "") !== "" ? String(HibikiState.lockWallpaper) : (String(HibikiState.currentWallpaper || "") !== "" ? String(HibikiState.currentWallpaper) : String(detectedWall || ""))
 
     Component.onCompleted: { wallQuery.running = true; avQuery.running = true }
     function lockNow() {
