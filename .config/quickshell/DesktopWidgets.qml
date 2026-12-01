@@ -110,7 +110,7 @@ Scope {
                 HibikiState.editingWidgetId = ""
                 if (HibikiState.reopenSettingsAfterEdit) { HibikiState.reopenSettingsAfterEdit = false; HibikiState.settingsOpen = true }
             }
-            Keys.onEscapePressed: finishEditing()
+            // escape handled by item
 
             Rectangle {
                 anchors.fill: parent; color: "#440a0d14"
