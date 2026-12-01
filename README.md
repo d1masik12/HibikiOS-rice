@@ -45,4 +45,3 @@ cd HibikiOS-rice
 chmod +x install.sh
 ./install.sh
 ```
-EOF
