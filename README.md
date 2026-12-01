@@ -1,4 +1,3 @@
-cat << 'EOF' > ~/hibiki-dotfiles/README.md
 # ❄️ HibikiOS Rice — Custom Wayland Desktop Environment
 
 Кастомная десктоп-оболочка **Hibiki UI**, созданная на **Quickshell (QML + GLSL)** поверх тайлингового Wayland-композитора **Niri** на **Arch Linux**. Работает на 165 FPS с нулевым количеством предупреждений и ошибок в логах.
