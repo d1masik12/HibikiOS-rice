@@ -25,7 +25,7 @@ mkdir -p "$BACKUP_DIR" "$HOME/.config/quickshell" "$HOME/.config/niri" "$HOME/.l
 
 cp -rf "$REPO_DIR/.config/quickshell/." "$HOME/.config/quickshell/"
 cp -rf "$REPO_DIR/.config/niri/." "$HOME/.config/niri/"
-[ -d "$REPO_DIR/.local/bin" ] && cp -rf "$REPO_DIR/.local/bin/." "$HOME/.local/bin/" && chmod +x "$HOME/.local/bin/"*
+[ -d "$REPO_DIR/.local/bin" ] && cp -rf "$REPO_DIR/.local/bin/." "$HOME/.local/bin/"
 [ -d "$REPO_DIR/wallpapers" ] && cp -rn "$REPO_DIR/wallpapers/." "$HOME/Pictures/Wallpapers/"
 
 FIRST_WALL="$(find "$HOME/Pictures/Wallpapers" -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.webp" \) | sort | head -n 1)"
