@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 
 // Hibiki UI — three independent glass islands, one bar per output.
 ShellRoot {
@@ -196,6 +197,8 @@ ShellRoot {
                         }
                     }
                 }
+
+                MediaPill { anchors.left: leftIsland.right; anchors.leftMargin: 8; y: 5; height: 32; captureScreen: bar.screen; barRef: bar; anchorLeftItem: leftIsland }
 
                 // CENTER — clock/date with distinct left/right mouse actions.
                 GlassIsland {
@@ -418,6 +421,56 @@ ShellRoot {
                             }
                         }
                     }
+
+                GlassIsland {
+                    width: 32; height: 32; captureScreen: bar.screen; hovered: capBarMa.containsMouse; pressed: capBarMa.pressed
+                    Canvas {
+                        anchors.centerIn: parent; width: 14; height: 14; property bool hov: capBarMa.containsMouse; onHovChanged: requestPaint()
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 14, 14); ctx.strokeStyle = hov ? HibikiState.accentColor : "#e2eefc"; ctx.lineWidth = 1.6; ctx.lineCap = "round"
+                            ctx.beginPath(); ctx.moveTo(2, 5); ctx.lineTo(2, 2); ctx.lineTo(5, 2); ctx.moveTo(9, 2); ctx.lineTo(12, 2); ctx.lineTo(12, 5); ctx.moveTo(12, 9); ctx.lineTo(12, 12); ctx.lineTo(9, 12); ctx.moveTo(5, 12); ctx.lineTo(2, 12); ctx.lineTo(2, 9); ctx.stroke()
+                            ctx.beginPath(); ctx.arc(7, 7, 1.8, 0, Math.PI * 2); ctx.stroke()
+                        }
+                    }
+                    MouseArea {
+                        id: capBarMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onClicked: function(m) { bar.run([m.button === Qt.RightButton ? "/home/hibiki/.local/bin/hibiki-pick" : (m.button === Qt.MiddleButton ? "/home/hibiki/.local/bin/hibiki-shot-edit" : "/home/hibiki/.local/bin/hibiki-shot")]) }
+                    }
+                }
+                // POWER BUTTON — right of notifications
+                GlassIsland {
+                    width: 32
+                    height: 32
+                    captureScreen: bar.screen
+                    hovered: pwrBarMa.containsMouse
+                    pressed: pwrBarMa.pressed
+
+                    Canvas {
+                        anchors.centerIn: parent
+                        width: 14; height: 14
+                        property bool hov: pwrBarMa.containsMouse
+                        onHovChanged: requestPaint()
+                        onPaint: {
+                            var ctx = getContext("2d"); ctx.clearRect(0, 0, 14, 14)
+                            ctx.strokeStyle = hov ? "#f38ba8" : "#e2eefc"; ctx.lineWidth = 1.7; ctx.lineCap = "round"
+                            ctx.beginPath(); ctx.arc(7, 7.5, 4.6, -Math.PI * 0.28, Math.PI * 1.28); ctx.stroke()
+                            ctx.beginPath(); ctx.moveTo(7, 2); ctx.lineTo(7, 6.8); ctx.stroke()
+                        }
+                    }
+                    MouseArea {
+                        id: pwrBarMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            HibikiState.controlOpen = false
+                            HibikiState.notifOpen = false
+                            HibikiState.settingsOpen = false
+                            HibikiState.launcherOpen = false
+                            HibikiState.powerOpen = !HibikiState.powerOpen
+                        }
+                    }
+                }
                 }
             }
         }
@@ -431,4 +484,5 @@ ShellRoot {
     BarPopovers {}
     SettingsWindow {}
     AppLauncher {}
+    PowerOverlay {}
 }

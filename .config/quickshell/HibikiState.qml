@@ -10,6 +10,7 @@ Singleton {
     property bool notifOpen: false
     property bool settingsOpen: false
     property bool launcherOpen: false
+    property bool powerOpen: false
     property string activePopover: ""
     property int activeTab: 0
     property int settingsTab: 0

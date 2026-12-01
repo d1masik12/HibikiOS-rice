@@ -8,6 +8,7 @@ Item {
 
     property real cornerRadius: 24
     property real intensity: 1.0
+    property color customBaseColor: "transparent"
     property real topBarOffset: 42
     property string screenName: "DP-1"
     property point screenPos: Qt.point((root.parent ? root.parent.x : 0), (root.parent ? root.parent.y : 0) + topBarOffset)

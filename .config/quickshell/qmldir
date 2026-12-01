@@ -13,3 +13,5 @@ IceShaderLayer 1.0 IceShaderLayer.qml
 DesktopWidgets 1.0 DesktopWidgets.qml
 SettingsTabWidgets 1.0 SettingsTabWidgets.qml
 HibikiLockscreen 1.0 HibikiLockscreen.qml
+MediaPill 1.0 MediaPill.qml
+PowerOverlay 1.0 PowerOverlay.qml

@@ -173,21 +173,21 @@ Scope {
 
                     Item {
                         width: tabViewport.width; height: tabViewport.height
-                        Loader { anchors.fill: parent; anchors.margins: 14; source: "TabMain.qml" }
+                        Loader { anchors.fill: parent; anchors.margins: 14; active: HibikiState.controlOpen; source: "TabMain.qml" }
                     }
                     Item {
                         width: tabViewport.width; height: tabViewport.height
-                        Loader { anchors.fill: parent; anchors.margins: 14; source: "TabAudio.qml" }
+                        Loader { anchors.fill: parent; anchors.margins: 14; active: HibikiState.controlOpen && HibikiState.activeTab === 1; source: "TabAudio.qml" }
                     }
                     Item {
                         width: tabViewport.width; height: tabViewport.height
-                        Loader { anchors.fill: parent; anchors.margins: 14; source: "TabPerf.qml" }
+                        Loader { anchors.fill: parent; anchors.margins: 14; active: HibikiState.controlOpen && HibikiState.activeTab === 2; source: "TabPerf.qml" }
                     }
                 }
             }
         }
     }
-    IpcHandler { target: "panel"; function toggle() { HibikiState.controlOpen = !HibikiState.controlOpen } }
 }
 }
+        IpcHandler { target: "panel"; function toggle() { HibikiState.controlOpen = !HibikiState.controlOpen } }
 }

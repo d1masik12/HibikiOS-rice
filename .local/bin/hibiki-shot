@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+mkdir -p "$HOME/Pictures/Screenshots"
+f="$HOME/Pictures/Screenshots/hibiki_$(date +%Y%m%d_%H%M%S).png"
+geom=$(slurp -d -b 0b0f1788 -c a6e3e9ff -w 2) || exit 0
+grim -g "$geom" "$f" && wl-copy --type image/png < "$f" && notify-send -i camera-photo "Скриншот готов" "Сохранено и скопировано в буфер"

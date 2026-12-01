@@ -11,6 +11,7 @@ Scope {
     readonly property int selectedIndex: filteredApps.length > 0 ? ((virtualIndex % filteredApps.length) + filteredApps.length) % filteredApps.length : 0
     property real visualIndex: virtualIndex
     property real wheelAccum: 0.0
+    property bool launchingPulse: false
     Behavior on visualIndex { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
     function stepSelection(delta) {
@@ -83,11 +84,17 @@ Scope {
         }
         if (filteredApps.length > 0) {
             var app = filteredApps[Math.max(0, Math.min(filteredApps.length - 1, selectedIndex))]
+            root.launchingPulse = true
             if (app) app.execute()
-            HibikiState.launcherOpen = false
+            launchCloseTimer.restart()
         }
     }
 
+    Timer {
+        id: launchCloseTimer
+        interval: 150
+        onTriggered: { root.launchingPulse = false; HibikiState.launcherOpen = false }
+    }
     Process { id: execProc }
 
     IpcHandler {
@@ -122,7 +129,7 @@ Scope {
 
             onVisibleChanged: {
                 if (visible) {
-                    if (HibikiState.refractVersion === 0) HibikiState.captureScreen(scrName)
+                    HibikiState.captureScreen(scrName)
                     searchInp.forceActiveFocus()
                 }
             }
@@ -215,24 +222,51 @@ Scope {
                         z: 20 - Math.round(absOff * 3)
                         width: 168; height: 204
                         x: (arcStage.width - width) / 2 + offset * 158
-                        y: 18 + Math.pow(absOff, 1.65) * 16
-                        scale: Math.max(0.68, 1.08 - absOff * 0.12)
+                        property real focusBoost: Math.max(0.0, 1.0 - absOff)
+                        property real launchPop: (cardItem.isCenter && root.launchingPulse) ? 1.0 : 0.0
+                        Behavior on launchPop { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+
+                        y: 26 + Math.pow(absOff, 1.65) * 16 - focusBoost * 18 - launchPop * 14
+                        scale: Math.max(0.68, 0.96 - absOff * 0.10 + focusBoost * 0.18 + launchPop * 0.12)
                         rotation: offset * 5.8
-                        opacity: Math.max(0.0, Math.min(1.0, 1.15 - absOff * 0.24))
+                        opacity: Math.max(0.0, Math.min(1.0, 1.15 - absOff * 0.24 - (root.launchingPulse && !cardItem.isCenter ? 0.45 : 0)))
 
                         Rectangle {
                             anchors.fill: parent
                             radius: HibikiState.uiTheme === "m3" ? 20 : 28
-                            color: HibikiState.uiTheme === "m3" ? HibikiState.m3Surface : (cardItem.isCenter ? "#cc151b28" : "#99111622")
-                            border.width: cardItem.isCenter ? 2 : 1
-                            border.color: cardItem.isCenter ? lWin.accentCol : "#38ffffff"
+                            color: "transparent"
+                            border.width: cardItem.isCenter ? 1.8 : 1
+                            border.color: cardItem.isCenter ? lWin.accentCol : "#44ffffff"
+                            clip: true
+
+                            IceShaderLayer {
+                                cornerRadius: parent.radius
+                                intensity: cardItem.isCenter ? 0.95 : 0.72
+                                topBarOffset: 0
+                                customBaseColor: HibikiState.uiTheme === "m3" ? HibikiState.m3Surface : (HibikiState.uiTheme === "liquid" ? "#1e141c2a" : "#36162030")
+                                screenName: lWin.scrName
+                                screenPos: Qt.point(
+                                    (lWin.width - arcStage.width) / 2 + cardItem.x,
+                                    arcStage.y + cardItem.y
+                                )
+                            }
 
                             Rectangle {
-                                anchors.fill: parent; radius: parent.radius; visible: cardItem.isCenter
+                                anchors.fill: parent; radius: parent.radius
+                                visible: HibikiState.uiTheme !== "m3"
                                 gradient: Gradient {
-                                    GradientStop { position: 0.0; color: Qt.alpha(lWin.accentCol, 0.24) }
-                                    GradientStop { position: 1.0; color: "transparent" }
+                                    GradientStop { position: 0.0; color: cardItem.isCenter ? Qt.alpha(lWin.accentCol, 0.28) : "#2cffffff" }
+                                    GradientStop { position: 0.35; color: "#08ffffff" }
+                                    GradientStop { position: 0.80; color: "transparent" }
+                                    GradientStop { position: 1.0; color: "#2805080e" }
                                 }
+                            }
+                            Rectangle {
+                                anchors.fill: parent; anchors.margins: 1.5; radius: Math.max(4, parent.radius - 1.5)
+                                color: "transparent"
+                                visible: HibikiState.uiTheme !== "m3"
+                                border.width: 1
+                                border.color: cardItem.isCenter ? Qt.alpha(lWin.accentCol, 0.55) : "#24ffffff"
                             }
 
                             ColumnLayout {
@@ -240,7 +274,7 @@ Scope {
                                 Item { Layout.fillHeight: true }
                                 Image {
                                     Layout.alignment: Qt.AlignHCenter
-                                    width: cardItem.isCenter ? 68 : 54; height: cardItem.isCenter ? 68 : 54
+                                    width: 54 + Math.round(cardItem.focusBoost * 18); height: 54 + Math.round(cardItem.focusBoost * 18)
                                     source: cardItem.modelData && cardItem.modelData.icon ? Quickshell.iconPath(cardItem.modelData.icon, "application-x-executable") : ""
                                     sourceSize.width: 96; sourceSize.height: 96
                                 }

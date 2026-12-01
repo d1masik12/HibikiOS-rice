@@ -13,7 +13,7 @@ Scope {
     property string statusMsg: ""
     property bool checking: false
     property bool shakeTrigger: false
-    property string detectedWall: ""
+    property string detectedWall: "/dev/null"
     property string avatarPath: ""
 
     property string weatherTemp: "--°"
@@ -21,7 +21,7 @@ Scope {
     property var player: Mpris.players.values.length > 0 ? Mpris.players.values.slice().pop() : null
     property bool isPlaying: player && player.isPlaying
 
-    readonly property string activeWall: HibikiState.lockWallpaper !== "" ? HibikiState.lockWallpaper : ((HibikiState.currentWallpaper || "") !== "" ? HibikiState.currentWallpaper : detectedWall)
+    readonly property string activeWall: HibikiState.lockWallpaper !== "" ? HibikiState.lockWallpaper : ((HibikiState.currentWallpaper || "") !== "" ? HibikiState.currentWallpaper : (detectedWall || ""))
 
     Component.onCompleted: { wallQuery.running = true; avQuery.running = true }
     function lockNow() {

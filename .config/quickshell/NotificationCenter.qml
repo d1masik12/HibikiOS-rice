@@ -234,6 +234,6 @@ Scope {
             }
         }
     }
-    IpcHandler { target: "notif"; function toggle() { HibikiState.notifOpen = !HibikiState.notifOpen } }
     }
+    IpcHandler { target: "notif"; function toggle() { HibikiState.notifOpen = !HibikiState.notifOpen } }
 }

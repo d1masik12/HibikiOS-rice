@@ -232,6 +232,8 @@ window-rule {
 
 binds {
     Mod+Alt+L { spawn "qs" "ipc" "call" "lockscreen" "lock"; }
+    Mod+Shift+S { spawn "/home/hibiki/.local/bin/hibiki-shot-edit"; }
+    Mod+Shift+C { spawn "/home/hibiki/.local/bin/hibiki-pick"; }
     Mod+W { spawn "sh" "-c" "~/.local/bin/wall-carousel"; }
     Mod+N { spawn "swaync-client" "-t" "-sw"; }
     Mod+C { spawn "qs" "ipc" "call" "panel" "toggle"; }
@@ -495,7 +497,7 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    Print { screenshot; }
+    Print { spawn "/home/hibiki/.local/bin/hibiki-shot"; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 
